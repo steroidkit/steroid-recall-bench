@@ -1,0 +1,12 @@
+diff --git a/docker/mem0/requirements.txt b/docker/mem0/requirements.txt
+index 6905e88..7548caf 100644
+--- a/docker/mem0/requirements.txt
++++ b/docker/mem0/requirements.txt
+@@ -1,6 +1,6 @@
+ fastapi>=0.115.0
+ uvicorn>=0.34.0
+-mem0ai @ git+https://github.com/mem0ai/mem0.git@feat/v3-pipeline
++mem0ai==2.2.1
+ spacy>=3.7.0
+ pydantic>=2.10.0
+ pyyaml>=6.0

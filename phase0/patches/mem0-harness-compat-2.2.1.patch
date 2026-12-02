@@ -1,0 +1,40 @@
+diff --git a/docker/mem0/main.py b/docker/mem0/main.py
+index 56e3ec1..471d3cb 100644
+--- a/docker/mem0/main.py
++++ b/docker/mem0/main.py
+@@ -230,15 +230,17 @@ def add_memories(req: AddRequest):
+ def search_memories(req: SearchRequest):
+     """Search memories by semantic similarity + BM25 + entity boost."""
+     mem = _get_memory()
+-    params: dict[str, Any] = {"limit": req.limit}
++    # mem0ai>=2.x: `limit` was renamed `top_k` (default 20) and entity ids go inside `filters`
++    params: dict[str, Any] = {"top_k": req.limit}
++    filters: dict[str, Any] = dict(req.filters or {})
+     if req.user_id:
+-        params["user_id"] = req.user_id
++        filters["user_id"] = req.user_id
+     if req.agent_id:
+-        params["agent_id"] = req.agent_id
++        filters["agent_id"] = req.agent_id
+     if req.run_id:
+-        params["run_id"] = req.run_id
+-    if req.filters:
+-        params["filters"] = req.filters
++        filters["run_id"] = req.run_id
++    if filters:
++        params["filters"] = filters
+     if req.rerank:
+         params["rerank"] = True
+ 
+diff --git a/docker/mem0/requirements.txt b/docker/mem0/requirements.txt
+index 6905e88..7548caf 100644
+--- a/docker/mem0/requirements.txt
++++ b/docker/mem0/requirements.txt
+@@ -1,6 +1,6 @@
+ fastapi>=0.115.0
+ uvicorn>=0.34.0
+-mem0ai @ git+https://github.com/mem0ai/mem0.git@feat/v3-pipeline
++mem0ai==2.2.1
+ spacy>=3.7.0
+ pydantic>=2.10.0
+ pyyaml>=6.0

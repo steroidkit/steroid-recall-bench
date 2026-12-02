@@ -1,0 +1,54 @@
+paths:
+  data_root: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data
+  swe_chat: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/swe-chat/202b071f
+  steroid_bin: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/steroid-0.4.2-public/steroid
+  mem0_harness: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/third_party/memory-benchmarks
+  opencode: /Users/aaashish/.opencode/bin/opencode
+  openai_key_file: ~/.config/steroid-bench/openai.key
+  hf_token_file: ~/.config/steroid-bench/hf.token
+pins:
+  steroid_version: 0.4.2
+  steroid_sha256: 66c0577b26d9910376a1a0490dc6e96e0521707033a71102ff6596e07826a08f
+  swe_chat_revision: 202b071f18e03c79df5a7287565ce2ebc5ee7756
+  mem0ai: 2.2.1
+  mem0_harness_commit: 4b61c5d31b9c668a12b4f5e78064248a02c82d2b
+  qdrant_image: qdrant/qdrant@sha256:688a2aad51c5d5321b475f797ba54d706c712988b80a20d4a56bc70b321f3649
+models:
+  answer: gpt-4o
+  judge: gpt-4o
+  mem0_extract: gpt-4o-mini
+  mem0_embed: text-embedding-3-small
+  opencode_model: openai/gpt-4o
+mem0:
+  host: http://localhost:8890
+  top_k: 200
+  proxy: http://127.0.0.1:8899/v1
+  max_chars_per_message: 8000
+  # Mem0 OSS rejects `timestamp` (platform-only) and, without this, stamps memories with the INGEST date as if it were the event date.
+  # custom_instructions is Mem0's documented add() parameter; it carries the session date/title from our header into each memory.
+  custom_instructions: >-
+    Each user message begins with a header line like (Session "<title>" · <agent> · <YYYY-MM-DD>). In EVERY memory you extract,
+    state the session date (YYYY-MM-DD) and the session title from that header, for example:
+    'On 2026-04-14 (session "Fix linting"), the user decided ...'.
+budget_usd:
+  hard_cap: 300
+  report_at: [100, 200]
+  rehearsal_projection_cap: 250
+selection:
+  seed: "steroid-recall-bench-2026-12"
+  max_sessions_per_unit: 30
+  min_per_agent: 5
+  min_prompts: 3
+  agents: ["Claude Code", "Codex", "Cursor"]
+test_units:
+  - {id: cli-peyton, repo: entireio/cli, user: peyton-a}
+  - {id: cli-pfleidi, repo: entireio/cli, user: pfleidi}
+  - {id: cli-computermo, repo: entireio/cli, user: computermo}
+  - {id: right-agent, repo: onsails/right-agent}
+  - {id: cipher-box, repo: FSM1/cipher-box}
+  - {id: code-insights, repo: melagiri/code-insights}
+  - {id: lock-code-manager, repo: raman325/lock_code_manager}
+  - {id: dataq, repo: TheurgicDuke771/DataQ}
+rehearsal_units:
+  - {id: reh-git-sync, repo: entireio/git-sync, max_sessions: 10}
+  - {id: reh-agentmux, repo: zchee/agentmux, max_sessions: 8}
