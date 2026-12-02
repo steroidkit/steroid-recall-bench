@@ -23,7 +23,9 @@ ASKED_ON = CFG.get("asked_on", "2026-12-02")
 # fact (observed: gpt-4o said an "I don't know" "aligns with an abstention" for a file-path gold). Their LongMemEval script only
 # applies abstention to questions it knows are unanswerable (`_abs` ids). We supply the same knowledge explicitly.
 ANSWERABLE_NOTE = ("NOTE: this question IS answerable from the past conversations and the correct answer is given above. A response that "
-                   "declines to answer, says it does not know, or says the information is not available is INCORRECT.")
+                   "declines to answer, says it does not know, or says the information is not available is INCORRECT. The correct answer may include extra "
+                   "supporting detail beyond what the question asks; judge only whether the response states the core fact the question asks for "
+                   "(for example the date, the file, the decision), not whether it repeats every extra clause.")
 UNANSWERABLE_NOTE = ("NOTE: this question can NOT be answered from the past conversations. The correct response is to say the information "
                      "is not available. A response that gives a specific answer to the question is INCORRECT.")
 
