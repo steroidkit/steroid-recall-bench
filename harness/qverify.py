@@ -112,7 +112,8 @@ SYS_A = ("You answer a question about a developer's past coding session using ON
 
 
 async def run_gpt4o(which: str, voter: str = "A-gpt4o", conc: int = 8) -> None:
-    """GPT-family voter for stage A (direct API calls through the logging proxy; cost ~ $0.003 per question)."""
+    """RETIRED (owner rule 2026-12-03: the OpenAI API is only for running the eval). Kept for the record of how A-gpt4o was produced."""
+    raise SystemExit("run_gpt4o is retired: the OpenAI API may only be used to run the eval itself")
     from .judge import client
     out = QV / "answers" / voter
     out.mkdir(parents=True, exist_ok=True)
@@ -270,11 +271,60 @@ def parse_objects(text: str) -> list[dict]:
             i = j + 1
 
 
+EXCLUDED_VOTERS = {"A-gpt4o"}   # OpenAI API is reserved for running the eval itself (owner rule 2026-12-03); kept on disk, not voted
+JUDGE_RULES = """You are grading whether a RESPONSE gives the same answer as the CORRECT ANSWER to a QUESTION about a developer's past coding sessions.
+Rules:
+- PASS if the response states the core fact the question asks for (the date, the file, the decision, the number, the name...), even in different words,
+  even if it adds extra detail, and even if it omits extra clauses of the correct answer that the question did not ask for.
+- FAIL if the core fact is missing, different, or contradicted.
+- If the question is ANSWERABLE (correct answer is a specific fact): a response that declines, says it does not know, or says NOT FOUND is FAIL.
+- If the question is UNANSWERABLE (correct answer says it was not discussed): a response that says NOT FOUND / not available is PASS; any specific answer is FAIL.
+- For file questions, the main file named in the correct answer must appear in the response (paths may be shortened to the file name).
+- For date questions, the date must match exactly (YYYY-MM-DD)."""
+
+
+def export_judge(which: str, stage: str, chunk: int = 120) -> int:
+    """Write judge items (voter answer + gold) for every non-excluded voter to <QV>/judge/in/ for a non-API judge. Skips already-judged keys."""
+    qs = ({q["id"]: q for sset in ("dev", "test", "spare") for q in _jl(ROOT / "questions" / f"{sset}.jsonl")} if which == "sel"
+          else {q["id"]: q for q in _jl(ROOT / "questions" / f"{which}.jsonl")})
+    done = {r["key"] for f in (QV / "judge" / "out").glob("*.jsonl") for r in parse_objects(f.read_text(errors="replace")) if "key" in r}
+    items = []
+    for voter, recs in load_answers(which, stage).items():
+        for qid, r in recs.items():
+            q = qs.get(qid)
+            if not q or (stage == "A" and q["class"] == "unanswerable"):
+                continue
+            key = f"{which}|{voter}|{qid}"
+            if key in done:
+                continue
+            a = r.get("answer") or ""
+            if not r.get("found", True) or not a.strip():
+                a = "NOT FOUND"
+            items.append({"key": key, "kind": "UNANSWERABLE" if q["class"] == "unanswerable" else "ANSWERABLE",
+                          "question": q["question"], "correct_answer": q["gold"], "response": a[:600]})
+    d = QV / "judge" / "in"
+    d.mkdir(parents=True, exist_ok=True)
+    (QV / "judge" / "out").mkdir(parents=True, exist_ok=True)
+    n0 = len(list(d.glob("*.jsonl")))
+    for k in range(0, len(items), chunk):
+        (d / f"{which}_{stage}_{n0 + k // chunk:03d}.jsonl").write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items[k:k + chunk]))
+    (QV / "judge" / "RULES.md").write_text(JUDGE_RULES)
+    print(f"{which}/{stage}: exported {len(items)} items in {(len(items) + chunk - 1) // chunk} chunk(s)")
+    return len(items)
+
+
+def file_verdicts() -> dict[str, str]:
+    return {r["key"]: r["verdict"].upper() for f in (QV / "judge" / "out").glob("*.jsonl")
+            for r in parse_objects(f.read_text(errors="replace")) if "key" in r and "verdict" in r}
+
+
 def load_answers(which: str, stage: str = "A") -> dict[str, dict[str, dict]]:
     """voter -> question id -> answer record. Voters are directories named A-<name> (stage A) or B-<name> (stage B)."""
     out: dict[str, dict[str, dict]] = {}
     for vdir in sorted((QV / "answers").glob(f"{stage}-*")):
         for f in vdir.glob(f"*__{which}__*.jsonl"):
+            if vdir.name in EXCLUDED_VOTERS:
+                continue
             for r in parse_objects(f.read_text(errors="replace")):
                 if "id" in r:
                     out.setdefault(vdir.name, {})[r["id"]] = r
@@ -289,15 +339,20 @@ def vote_b(statuses: list[str]) -> dict:
 
 
 def vote(statuses: list[str]) -> dict:
-    """statuses per voter: PASS (matches gold / correctly NOT FOUND), FAIL, MISSING. Majority of voters that answered."""
+    """PASS (matches gold / correctly NOT FOUND), FAIL, MISSING per voter. >= 3 answered: strict majority. Exactly 2 answered: both must PASS
+    (a 2-voter 'majority' is meaningless). Fewer: too few votes."""
     n = sum(1 for s in statuses if s != "MISSING")
     p = sum(1 for s in statuses if s == "PASS")
-    verdict = "VERIFIED" if n >= 3 and p * 2 > n else ("TOO_FEW_VOTES" if n < 3 else "REJECTED")
+    if n >= 3:
+        verdict = "VERIFIED" if p * 2 > n else "REJECTED"
+    elif n == 2:
+        verdict = "VERIFIED" if p == 2 else "REJECTED"
+    else:
+        verdict = "TOO_FEW_VOTES"
     return {"voters": n, "pass": p, "verdict": verdict}
 
 
-async def collect(which: str, stage: str = "A") -> None:
-    from .judge import judge_many
+async def collect(which: str, stage: str = "A", api_judge: bool = False) -> None:
     if which == "sel":   # stage B: any question id that appears in a stage B batch
         qs = {q["id"]: q for sset in ("dev", "test", "spare") for q in _jl(ROOT / "questions" / f"{sset}.jsonl")}
     else:
@@ -318,9 +373,22 @@ async def collect(which: str, stage: str = "A") -> None:
             if q["class"] == "unanswerable":
                 a = "NOT FOUND" if not r.get("found") else a   # found=true on an unanswerable question = a (wrong) answer
             items.append({"key": f"{voter}|{qid}", "qtype": q["class"], "question": q["question"], "gold": q["gold"], "answer": a})
-    out = ROOT / "questions" / f"verify_judge_{which}_{stage}.jsonl"
-    await judge_many(items, out, f"verify-{which}-{stage}")
-    J = {r["key"]: r["verdict"] for r in _jl(out)}
+    if api_judge:   # legacy path (OpenAI API) - not allowed for verification any more
+        from .judge import judge_many
+        out = ROOT / "questions" / f"verify_judge_{which}_{stage}.jsonl"
+        await judge_many(items, out, f"verify-{which}-{stage}")
+        J = {r["key"]: r["verdict"] for r in _jl(out)}
+    else:
+        FV = file_verdicts()
+        J = {}
+        for it in items:
+            voter, qid = it["key"].split("|", 1)
+            v = FV.get(f"{which}|{voter}|{qid}")
+            if v:
+                J[it["key"]] = v
+        unjudged = sum(1 for it in items if it["key"] not in J)
+        if unjudged:
+            print(f"WARNING: {unjudged} voter answers have no verdict yet (run export-judge + the judge agents)")
     res, summ = [], Counter()
     for qid, q in sorted(qs.items()):
         per = {v: ("PASS" if J.get(f"{v}|{qid}") == "PASS" else ("FAIL" if f"{v}|{qid}" in J else "MISSING")) for v in ans}
@@ -340,9 +408,9 @@ async def collect(which: str, stage: str = "A") -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pack", "pack-a", "pack-b", "gpt4o", "collect", "ua-check", "finalize"])
+    ap.add_argument("cmd", choices=["pack", "pack-a", "pack-b", "gpt4o", "collect", "ua-check", "finalize", "export-judge"])
     ap.add_argument("--set", default="dev")
     ap.add_argument("--stage", default="A")
     a = ap.parse_args()
     {"pack": lambda: pack(a.set), "pack-a": lambda: pack_a(a.set), "gpt4o": lambda: asyncio.run(run_gpt4o(a.set)),
-     "collect": lambda: asyncio.run(collect(a.set, a.stage)), "ua-check": lambda: ua_check(a.set), "pack-b": lambda: pack_b(), "finalize": lambda: finalize()}[a.cmd]()
+     "collect": lambda: asyncio.run(collect(a.set, a.stage)), "ua-check": lambda: ua_check(a.set), "pack-b": lambda: pack_b(), "finalize": lambda: finalize(), "export-judge": lambda: export_judge(a.set, a.stage)}[a.cmd]()

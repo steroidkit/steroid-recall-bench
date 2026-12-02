@@ -7,8 +7,10 @@ from harness import qverify
 def test_vote_majority_rules():
     assert qverify.vote(["PASS", "PASS", "PASS", "FAIL", "FAIL"])["verdict"] == "VERIFIED"
     assert qverify.vote(["PASS", "PASS", "FAIL", "FAIL", "FAIL"])["verdict"] == "REJECTED"
-    assert qverify.vote(["PASS", "PASS", "MISSING", "MISSING", "MISSING"])["verdict"] == "TOO_FEW_VOTES"
+    assert qverify.vote(["PASS", "MISSING", "MISSING"])["verdict"] == "TOO_FEW_VOTES"
     assert qverify.vote(["PASS", "PASS", "FAIL", "MISSING", "MISSING"])["verdict"] == "VERIFIED"   # 2 of 3 answered
+    assert qverify.vote(["PASS", "PASS", "MISSING"])["verdict"] == "VERIFIED"                      # two voters: unanimity
+    assert qverify.vote(["PASS", "FAIL", "MISSING"])["verdict"] == "REJECTED"
 
 
 def test_blind_batches_never_contain_gold_or_class(tmp_path, monkeypatch):
@@ -63,3 +65,15 @@ def test_assemble_replaces_from_spare_same_unit_and_class_first():
     fd, ft, left, repl = qverify.assemble(dev, test, spare, lambda q: q["id"] not in bad)
     assert [q["id"] for q in ft] == ["s2", "t2"] and [q["id"] for q in fd] == ["d1"]   # t1 -> same unit+class (s2); t3 had no verified decision spare
     assert ("t3", None) in repl and {q["id"] for q in left} == {"s1", "s3", "sBAD"}
+
+
+def test_gpt4o_voter_is_excluded_and_retired():
+    import pytest, asyncio
+    assert "A-gpt4o" in qverify.EXCLUDED_VOTERS
+    with pytest.raises(SystemExit):
+        asyncio.run(qverify.run_gpt4o("dev"))
+
+
+def test_judge_rules_cover_abstention_both_ways():
+    r = qverify.JUDGE_RULES
+    assert "ANSWERABLE" in r and "UNANSWERABLE" in r and "NOT FOUND" in r and "core fact" in r
