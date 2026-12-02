@@ -77,3 +77,26 @@ def test_gpt4o_voter_is_excluded_and_retired():
 def test_judge_rules_cover_abstention_both_ways():
     r = qverify.JUDGE_RULES
     assert "ANSWERABLE" in r and "UNANSWERABLE" in r and "NOT FOUND" in r and "core fact" in r
+
+
+def test_combine_verdicts_gpt_first_with_second_opinion_and_tiebreak():
+    det = {"d1": "FAIL"}
+    gpt = {"a": "PASS", "b": "FAIL", "c": "FAIL", "e": "FAIL", "d1": "PASS"}
+    claude = {"b": "FAIL", "c": "PASS"}
+    v, pending = qverify.combine_verdicts(claude, gpt, {}, det)
+    assert v == {"a": "PASS", "b": "FAIL", "d1": "FAIL"}            # rule wins over any judge; GPT PASS final; FAIL confirmed by Claude
+    assert pending == ["c", "e"]                                     # c: dispute w/o tie-break; e: no second opinion yet
+    v2, p2 = qverify.combine_verdicts(claude, gpt, {"c": "PASS"}, det)
+    assert v2["c"] == "PASS" and p2 == ["e"]
+
+
+def test_det_verdict_rules():
+    dv = qverify.det_verdict
+    assert dv("unanswerable", "Not discussed ...", "NOT FOUND", False) == "PASS"
+    assert dv("unanswerable", "Not discussed ...", "We used Postgres 15", True) == "FAIL"
+    assert dv("fact", "gold", "NOT FOUND", False) == "FAIL"
+    assert dv("temporal", "2026-05-13: did X", "It was on 2026-05-13.", True) == "PASS"
+    assert dv("temporal", "2026-05-13: did X", "2026-05-14", True) == "FAIL"
+    assert dv("tool-input", "internal/gitproto/push.go (and push_test.go)", "push.go", True) == "PASS"
+    assert dv("tool-input", ".github/workflows/deploy-staging.yml (plus x)", "deploy-production.yml", True) == "FAIL"
+    assert dv("decision", "because X", "because X", True) is None

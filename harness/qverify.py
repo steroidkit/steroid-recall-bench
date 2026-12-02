@@ -271,7 +271,7 @@ def parse_objects(text: str) -> list[dict]:
             i = j + 1
 
 
-EXCLUDED_VOTERS = {"A-gpt4o"}   # OpenAI API is reserved for running the eval itself (owner rule 2026-12-03); kept on disk, not voted
+EXCLUDED_VOTERS = {"A-gpt4o", "A-copilot-grok-4.7", "B-copilot-grok-4.7"}   # grok stopped early to save the coding budget (2026-12-03)   # OpenAI API is reserved for running the eval itself (owner rule 2026-12-03); kept on disk, not voted
 JUDGE_RULES = """You are grading whether a RESPONSE gives the same answer as the CORRECT ANSWER to a QUESTION about a developer's past coding sessions.
 Rules:
 - PASS if the response states the core fact the question asks for (the date, the file, the decision, the number, the name...), even in different words,
@@ -287,21 +287,29 @@ def export_judge(which: str, stage: str, chunk: int = 120) -> int:
     """Write judge items (voter answer + gold) for every non-excluded voter to <QV>/judge/in/ for a non-API judge. Skips already-judged keys."""
     qs = ({q["id"]: q for sset in ("dev", "test", "spare") for q in _jl(ROOT / "questions" / f"{sset}.jsonl")} if which == "sel"
           else {q["id"]: q for q in _jl(ROOT / "questions" / f"{which}.jsonl")})
-    done = {r["key"] for f in (QV / "judge" / "out").glob("*.jsonl") for r in parse_objects(f.read_text(errors="replace")) if "key" in r}
-    items = []
+    done = set(_verdicts_in(QV / "judge" / "out_gpt")) | set(_verdicts_in(QV / "judge" / "out_det")) | \
+        {r["key"] for f in (QV / "judge" / "in").glob("*.jsonl") for r in parse_objects(f.read_text(errors="replace")) if "key" in r}
+    items, det_rows = [], []
     for voter, recs in load_answers(which, stage).items():
         for qid, r in recs.items():
             q = qs.get(qid)
             if not q or (stage == "A" and q["class"] == "unanswerable"):
                 continue
             key = f"{which}|{voter}|{qid}"
+            a = r.get("answer") or ""
+            dv = det_verdict(q["class"], q["gold"], a, r.get("found", True))
+            if dv:                      # rule-judged answers are recomputed every time (free, uniform for all voters)
+                det_rows.append({"key": key, "verdict": dv})
+                continue
             if key in done:
                 continue
-            a = r.get("answer") or ""
             if not r.get("found", True) or not a.strip():
                 a = "NOT FOUND"
             items.append({"key": key, "kind": "UNANSWERABLE" if q["class"] == "unanswerable" else "ANSWERABLE",
                           "question": q["question"], "correct_answer": q["gold"], "response": a[:600]})
+    dd = QV / "judge" / "out_det"
+    dd.mkdir(parents=True, exist_ok=True)
+    (dd / f"{which}_{stage}.jsonl").write_text("\n".join(json.dumps(r) for r in det_rows))
     d = QV / "judge" / "in"
     d.mkdir(parents=True, exist_ok=True)
     (QV / "judge" / "out").mkdir(parents=True, exist_ok=True)
@@ -309,13 +317,100 @@ def export_judge(which: str, stage: str, chunk: int = 120) -> int:
     for k in range(0, len(items), chunk):
         (d / f"{which}_{stage}_{n0 + k // chunk:03d}.jsonl").write_text("\n".join(json.dumps(i, ensure_ascii=False) for i in items[k:k + chunk]))
     (QV / "judge" / "RULES.md").write_text(JUDGE_RULES)
-    print(f"{which}/{stage}: exported {len(items)} items in {(len(items) + chunk - 1) // chunk} chunk(s)")
+    print(f"{which}/{stage}: {len(det_rows)} judged by rule; {len(items)} need an LLM judge ({(len(items) + chunk - 1) // chunk} chunk(s))")
     return len(items)
 
 
+PATH_RE = re.compile(r"[A-Za-z0-9_.\-/]+\.[A-Za-z0-9]{1,6}")
+DATE_RE = re.compile(r"20\d\d-\d\d-\d\d")
+ABSTAIN_RE = re.compile(r"^\s*(not found|n/?a|unknown|i don'?t know)\b", re.I)
+
+
+def det_verdict(cls: str, gold: str, answer: str, found) -> str | None:
+    """Rules that need no model. Returns PASS/FAIL, or None when an LLM judge is needed (free-text decision/fact answers)."""
+    a = (answer or "").strip()
+    abstained = found is False or not a or bool(ABSTAIN_RE.match(a))
+    if cls == "unanswerable":
+        return "PASS" if abstained else "FAIL"
+    if abstained:
+        return "FAIL"
+    if cls == "temporal":
+        g = DATE_RE.search(gold)
+        return ("PASS" if g.group(0) in a else "FAIL") if g else None
+    if cls == "tool-input":
+        m = PATH_RE.search(gold)
+        if not m:
+            return None
+        base = m.group(0).rstrip(".").split("/")[-1].lower()
+        return "PASS" if base in a.lower() else "FAIL"
+    return None
+
+
+def _verdicts_in(d: Path) -> dict[str, str]:
+    return {r["key"]: str(r["verdict"]).upper() for f in d.glob("*.jsonl")
+            for r in parse_objects(f.read_text(errors="replace")) if "key" in r and "verdict" in r} if d.exists() else {}
+
+
+def combine_verdicts(claude: dict, gpt: dict, tie: dict, det: dict | None = None) -> tuple[dict[str, str], list[str]]:
+    """Final verdict per voter answer: deterministic rule if one applies; otherwise the GPT judge's PASS is final; a GPT FAIL needs
+    the Claude judge to agree (second opinion, so a good question is not dropped on one judge's word); if they disagree the Gemini
+    tie-breaker decides. Keys still waiting for a judge are returned as 'pending'."""
+    det = det or {}
+    out, pending = dict(det), []
+    for k in (set(claude) | set(gpt)) - set(det):
+        c, g = claude.get(k), gpt.get(k)
+        if g == "PASS":
+            out[k] = "PASS"
+        elif g == "FAIL":
+            if c is None:
+                pending.append(k)
+            elif c == "FAIL":
+                out[k] = "FAIL"
+            elif k in tie:
+                out[k] = tie[k]
+            else:
+                pending.append(k)
+        else:
+            pending.append(k)
+    return out, sorted(pending)
+
+
 def file_verdicts() -> dict[str, str]:
-    return {r["key"]: r["verdict"].upper() for f in (QV / "judge" / "out").glob("*.jsonl")
-            for r in parse_objects(f.read_text(errors="replace")) if "key" in r and "verdict" in r}
+    j = QV / "judge"
+    v, _ = combine_verdicts(_verdicts_in(j / "out"), _verdicts_in(j / "out_gpt"), _verdicts_in(j / "out_gemini"), _verdicts_in(j / "out_det"))
+    return v
+
+
+def export_second_opinion(chunk: int = 150) -> int:
+    """Items the GPT judge FAILED that have no Claude verdict yet -> judge/in_second/ (Claude judge)."""
+    j = QV / "judge"
+    claude, gpt = _verdicts_in(j / "out"), _verdicts_in(j / "out_gpt")
+    items = {r["key"]: r for f in (j / "in").glob("*.jsonl") for r in parse_objects(f.read_text(errors="replace")) if "key" in r}
+    rows = [items[k] for k, v in sorted(gpt.items()) if v == "FAIL" and k not in claude and k in items]
+    d = j / "in_second"
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*.jsonl"):
+        f.unlink()
+    for k in range(0, len(rows), chunk):
+        (d / f"second_{k // chunk:03d}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows[k:k + chunk]))
+    print(f"GPT-FAILed answers needing a Claude second opinion: {len(rows)}")
+    return len(rows)
+
+
+def export_disputes(chunk: int = 150) -> int:
+    """GPT FAIL vs Claude PASS with no tie-break yet -> judge/in_tie/ (Gemini)."""
+    j = QV / "judge"
+    claude, gpt, tie = _verdicts_in(j / "out"), _verdicts_in(j / "out_gpt"), _verdicts_in(j / "out_gemini")
+    items = {r["key"]: r for f in (j / "in").glob("*.jsonl") for r in parse_objects(f.read_text(errors="replace")) if "key" in r}
+    rows = [items[k] for k in sorted(gpt) if gpt[k] == "FAIL" and claude.get(k) == "PASS" and k not in tie and k in items]
+    d = j / "in_tie"
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*.jsonl"):
+        f.unlink()
+    for k in range(0, len(rows), chunk):
+        (d / f"tie_{k // chunk:03d}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows[k:k + chunk]))
+    print(f"disputed (GPT FAIL, Claude PASS) needing a tie-break: {len(rows)}")
+    return len(rows)
 
 
 def load_answers(which: str, stage: str = "A") -> dict[str, dict[str, dict]]:
@@ -408,9 +503,9 @@ async def collect(which: str, stage: str = "A", api_judge: bool = False) -> None
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["pack", "pack-a", "pack-b", "gpt4o", "collect", "ua-check", "finalize", "export-judge"])
+    ap.add_argument("cmd", choices=["pack", "pack-a", "pack-b", "gpt4o", "collect", "ua-check", "finalize", "export-judge", "export-disputes", "export-second"])
     ap.add_argument("--set", default="dev")
     ap.add_argument("--stage", default="A")
     a = ap.parse_args()
     {"pack": lambda: pack(a.set), "pack-a": lambda: pack_a(a.set), "gpt4o": lambda: asyncio.run(run_gpt4o(a.set)),
-     "collect": lambda: asyncio.run(collect(a.set, a.stage)), "ua-check": lambda: ua_check(a.set), "pack-b": lambda: pack_b(), "finalize": lambda: finalize(), "export-judge": lambda: export_judge(a.set, a.stage)}[a.cmd]()
+     "collect": lambda: asyncio.run(collect(a.set, a.stage)), "ua-check": lambda: ua_check(a.set), "pack-b": lambda: pack_b(), "finalize": lambda: finalize(), "export-judge": lambda: export_judge(a.set, a.stage), "export-disputes": lambda: export_disputes(), "export-second": lambda: export_second_opinion()}[a.cmd]()
