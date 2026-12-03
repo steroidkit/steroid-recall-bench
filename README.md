@@ -3,8 +3,8 @@
 Evaluation harness for conversation-history recall on real coding-agent sessions: **Steroid (public v0.4.2)** against **Mem0 open source**, using the
 [SWE-chat](https://huggingface.co/datasets/SALT-NLP/SWE-chat) dataset (ODC-BY).
 
-**Status: work in progress. There are no results yet.** The questions, the pre-registration and the results will be published together, and the
-pre-registration will be public before any test run.
+**Status: pre-registered (see `PREREGISTRATION.md`); no results yet.** The test questions are private until the results are published; their hashes are in
+`questions/FINAL_HASHES.json` so anyone can check that they were not changed. Deviations from the plan are logged in `DEVIATIONS.md`.
 
 ## What is here
 - `harness/` the pipeline: deterministic corpus selection (`corpus.py`), session normaliser (`render.py`), the Steroid runner (`steroid_run.py`),
