@@ -61,6 +61,10 @@ async def run(args) -> None:
     by_unit: dict[str, list[dict]] = {}
     for q in qs:
         by_unit.setdefault(q["unit"], []).append(q)
+    loaded = {u["id"] for u in units}
+    stray = sorted({q["unit"] for q in qs} - loaded)
+    if stray or not qs:   # never run (or ingest) anything when questions and units do not line up
+        sys.exit(f"questions belong to units that are not loaded ({stray[:5]}); check --split / --units")
     out = ROOT / "results" / args.phase
     out.mkdir(parents=True, exist_ok=True)
     (out / "run_meta.json").write_text(json.dumps({"phase": args.phase, "units": [u["id"] for u in units], "n_questions": len(qs),

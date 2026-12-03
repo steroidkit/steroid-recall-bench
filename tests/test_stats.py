@@ -73,3 +73,16 @@ def test_pipeline_rule_judges_temporal_items(tmp_path):
     pipeline.rule_judge_temporal(items, out)
     v = {json.loads(l)["key"]: json.loads(l)["verdict"] for l in out.read_text().splitlines()}
     assert v == {"steroid:u:q1:r0": "PASS", "mem0:u:q1:r0": "FAIL"}
+
+
+def test_pipeline_refuses_mismatched_split(tmp_path, monkeypatch):
+    import asyncio, types
+    import pytest
+    from harness import pipeline
+    qf = tmp_path / "q.jsonl"
+    qf.write_text(json.dumps({"id": "dataq:001", "unit": "dataq", "class": "fact", "question": "q", "gold": "g"}))
+    monkeypatch.setattr(pipeline, "check_services", lambda: None)
+    monkeypatch.setattr(pipeline, "load_units", lambda a: [{"id": "reh-git-sync", "sessions": []}])
+    args = types.SimpleNamespace(questions=str(qf), phase="x", runs=1, conc=1, steroid_conc=1, units=None, split="rehearsal")
+    with pytest.raises(SystemExit):
+        asyncio.run(pipeline.run(args))
