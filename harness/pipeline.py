@@ -116,6 +116,17 @@ def rule_judge_temporal(items: list[dict], out: Path) -> None:
                 f.write(json.dumps({"key": it["key"], "verdict": "PASS" if ok else "FAIL", "raw": "rule: date within session span"}) + "\n")
 
 
+def make_batches(path: Path, k: int) -> None:
+    """Round-robin over a seeded order so every batch mixes units and classes (batches exist only for spend checks)."""
+    import hashlib
+    qs = [json.loads(l) for l in path.open() if l.strip()]
+    qs.sort(key=lambda q: hashlib.sha256((CFG["selection"]["seed"] + "|batch|" + q["id"]).encode()).hexdigest())
+    for i in range(k):
+        part = qs[i::k]
+        (path.parent / f"{path.stem}_batch_{i + 1}.jsonl").write_text("\n".join(json.dumps(q, ensure_ascii=False) for q in part))
+        print(f"batch {i + 1}: {len(part)} questions")
+
+
 def write_report(phase: str, qs: list[dict]) -> None:
     out = ROOT / "results" / phase
     qmap = {q["id"]: q for q in qs}
@@ -204,4 +215,16 @@ if __name__ == "__main__":
     r.add_argument("--runs", type=int, default=1)
     r.add_argument("--conc", type=int, default=4)
     r.add_argument("--steroid-conc", type=int, default=2)
-    asyncio.run(run(ap.parse_args()))
+    rp = sub.add_parser("report", help="write the report for a phase over a question file (no model calls)")
+    rp.add_argument("--phase", required=True)
+    rp.add_argument("--questions", required=True)
+    bt = sub.add_parser("batches", help="split a question file into k batches, round-robin over a seeded order")
+    bt.add_argument("--questions", required=True)
+    bt.add_argument("--k", type=int, default=3)
+    a = ap.parse_args()
+    if a.cmd == "run":
+        asyncio.run(run(a))
+    elif a.cmd == "report":
+        write_report(a.phase, [json.loads(l) for l in Path(a.questions).open() if l.strip()])
+    else:
+        make_batches(Path(a.questions), a.k)
