@@ -103,6 +103,8 @@ def collect_items(out: Path, qmap: dict) -> list[dict]:
             if "ingest" in f.name:
                 continue
             for row in _jl(f):
+                if row["qid"] not in qmap:   # answer from another batch of the same phase; judged in its own batch run
+                    continue
                 q = qmap[row["qid"]]
                 items.append({"key": f"{arm}:{row['unit']}:{row['qid']}:r{row['run']}", "qtype": q["class"], "question": q["question"],
                               "gold": q["gold"], "answer": None if row["failed"] else row["answer"],
@@ -139,7 +141,7 @@ def write_report(phase: str, qs: list[dict]) -> None:
     for arm in rows:
         for f in out.glob(f"{arm}_*_r*.jsonl"):
             if "ingest" not in f.name:
-                rows[arm] += _jl(f)
+                rows[arm] += [r for r in _jl(f) if r["qid"] in qmap]   # report only the questions asked for
     led = ledger_by_tag(DATA / "ledgers")
     L = [f"# Report: phase `{phase}`", ""]
     summ = {}

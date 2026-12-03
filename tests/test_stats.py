@@ -86,3 +86,12 @@ def test_pipeline_refuses_mismatched_split(tmp_path, monkeypatch):
     args = types.SimpleNamespace(questions=str(qf), phase="x", runs=1, conc=1, steroid_conc=1, units=None, split="rehearsal")
     with pytest.raises(SystemExit):
         asyncio.run(pipeline.run(args))
+
+
+def test_collect_items_ignores_answers_from_other_batches(tmp_path):
+    from harness import pipeline
+    (tmp_path / "steroid_u_r0.jsonl").write_text("\n".join(json.dumps(r) for r in [
+        {"qid": "u:1", "unit": "u", "run": 0, "failed": False, "answer": "a"},
+        {"qid": "u:2", "unit": "u", "run": 0, "failed": False, "answer": "b"}]))
+    items = pipeline.collect_items(tmp_path, {"u:2": {"id": "u:2", "class": "fact", "question": "q", "gold": "g"}})
+    assert [i["key"] for i in items] == ["steroid:u:u:2:r0"]
