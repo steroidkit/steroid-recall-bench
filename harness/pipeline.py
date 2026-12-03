@@ -19,7 +19,7 @@ from pathlib import Path
 from . import mem0_run, steroid_run
 from .common import CFG, DATA, ROOT, total
 from .judge import judge_many
-from .stats import accuracy, ledger_by_tag, per_question, percentile
+from .stats import accuracy, ledger_by_tag, per_question, percentile, temporal_verdict
 
 def _test_adds() -> int:
     """Adds for a full test ingest, from the normaliser (recomputed so the projection never uses a stale constant)."""
@@ -77,7 +77,8 @@ async def run(args) -> None:
         mm = asyncio.gather(*(mem0_run.ask_unit(u["id"], by_unit.get(u["id"], []), r, out / f"mem0_{u['id']}_r{r}.jsonl") for u in units))
         print(f"run {r}: steroid", await st, "\n        mem0", await mm, flush=True)
     items = collect_items(out, {q["id"]: q for q in qs})
-    await judge_many([i for i in items if i["answer"]], out / "judge.jsonl", args.phase)
+    rule_judge_temporal(items, out / "judge.jsonl")
+    await judge_many([i for i in items if i["answer"] and not i.get("span")], out / "judge.jsonl", args.phase)
     write_report(args.phase, qs)
 
 
@@ -90,8 +91,19 @@ def collect_items(out: Path, qmap: dict) -> list[dict]:
             for row in _jl(f):
                 q = qmap[row["qid"]]
                 items.append({"key": f"{arm}:{row['unit']}:{row['qid']}:r{row['run']}", "qtype": q["class"], "question": q["question"],
-                              "gold": q["gold"], "answer": None if row["failed"] else row["answer"]})
+                              "gold": q["gold"], "answer": None if row["failed"] else row["answer"],
+                              "span": (q.get("evidence") or {}).get("session_span") if q["class"] == "temporal" else None})
     return items
+
+
+def rule_judge_temporal(items: list[dict], out: Path) -> None:
+    """Date questions are scored by rule (identically for both arms): every date named must lie in the evidence session's UTC span."""
+    done = {r["key"] for r in _jl(out)}
+    with out.open("a") as f:
+        for it in items:
+            if it.get("span") and it["answer"] and it["key"] not in done:
+                ok = temporal_verdict(it["answer"], it["span"])
+                f.write(json.dumps({"key": it["key"], "verdict": "PASS" if ok else "FAIL", "raw": "rule: date within session span"}) + "\n")
 
 
 def write_report(phase: str, qs: list[dict]) -> None:

@@ -79,3 +79,13 @@ def ledger_by_tag(ledger_dir: Path, prefix: str = "") -> dict[str, dict]:
 
 def percentile(xs: list[float], p: float) -> float:
     return float(np.percentile(xs, p)) if xs else float("nan")
+
+
+DATE_RE = __import__("re").compile(r"20\d\d-\d\d-\d\d")
+
+
+def temporal_verdict(answer: str, span: list[str]) -> bool:
+    """Date questions: correct iff the answer names at least one date and EVERY date it names lies within the evidence session's
+    UTC span [start, end]. Both systems see one date per session, so a date inside the session counts as right."""
+    ds = DATE_RE.findall(answer or "")
+    return bool(ds) and all(span[0] <= d <= span[1] for d in ds)

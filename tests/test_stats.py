@@ -53,3 +53,23 @@ def test_ledger_by_tag(tmp_path):
     ]))
     t = stats.ledger_by_tag(tmp_path, "judge")
     assert t["judge:r1:q1"]["usd"] == pytest.approx(0.03) and t["judge:r1:q1"]["in"] == 150 and "mem0ans:u:q1:r0" not in t
+
+
+def test_temporal_verdict_uses_session_span():
+    span = ["2026-06-09", "2026-06-12"]
+    assert stats.temporal_verdict("It was on 2026-06-12.", span)
+    assert stats.temporal_verdict("2026-06-09", span)
+    assert not stats.temporal_verdict("2026-06-13", span)
+    assert not stats.temporal_verdict("2026-06-10 or maybe 2026-07-01", span)
+    assert not stats.temporal_verdict("Nothing relevant found", span)
+
+
+def test_pipeline_rule_judges_temporal_items(tmp_path):
+    from harness import pipeline
+    items = [{"key": "steroid:u:q1:r0", "answer": "On 2026-06-10.", "span": ["2026-06-09", "2026-06-12"]},
+             {"key": "mem0:u:q1:r0", "answer": "2026-07-01", "span": ["2026-06-09", "2026-06-12"]},
+             {"key": "steroid:u:q2:r0", "answer": "a decision", "span": None}]
+    out = tmp_path / "judge.jsonl"
+    pipeline.rule_judge_temporal(items, out)
+    v = {json.loads(l)["key"]: json.loads(l)["verdict"] for l in out.read_text().splitlines()}
+    assert v == {"steroid:u:q1:r0": "PASS", "mem0:u:q1:r0": "FAIL"}

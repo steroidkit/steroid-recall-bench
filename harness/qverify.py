@@ -297,7 +297,7 @@ def export_judge(which: str, stage: str, chunk: int = 120) -> int:
                 continue
             key = f"{which}|{voter}|{qid}"
             a = r.get("answer") or ""
-            dv = det_verdict(q["class"], q["gold"], a, r.get("found", True))
+            dv = det_verdict(q["class"], q["gold"], a, r.get("found", True), (q.get("evidence") or {}).get("session_span"))
             if dv:                      # rule-judged answers are recomputed every time (free, uniform for all voters)
                 det_rows.append({"key": key, "verdict": dv})
                 continue
@@ -326,7 +326,7 @@ DATE_RE = re.compile(r"20\d\d-\d\d-\d\d")
 ABSTAIN_RE = re.compile(r"^\s*(not found|n/?a|unknown|i don'?t know)\b", re.I)
 
 
-def det_verdict(cls: str, gold: str, answer: str, found) -> str | None:
+def det_verdict(cls: str, gold: str, answer: str, found, span: list[str] | None = None) -> str | None:
     """Rules that need no model. Returns PASS/FAIL, or None when an LLM judge is needed (free-text decision/fact answers)."""
     a = (answer or "").strip()
     abstained = found is False or not a or bool(ABSTAIN_RE.match(a))
@@ -335,6 +335,9 @@ def det_verdict(cls: str, gold: str, answer: str, found) -> str | None:
     if abstained:
         return "FAIL"
     if cls == "temporal":
+        if span:   # same rule as the eval: every date named must lie within the evidence session's span
+            ds = DATE_RE.findall(a)
+            return "PASS" if ds and all(span[0] <= d <= span[1] for d in ds) else "FAIL"
         g = DATE_RE.search(gold)
         return ("PASS" if g.group(0) in a else "FAIL") if g else None
     if cls == "tool-input":

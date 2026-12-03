@@ -105,3 +105,12 @@ def test_synthetic_user_turns_are_not_prompts(tmp_path):
     p.write_text("\n".join(json.dumps(r) for r in rows))
     pr = render.pairs(render.parse(p, "Claude Code"))
     assert [u for u, _ in pr] == ["real question about the build"]
+
+
+def test_record_times_ignore_quoted_timestamps_and_use_utc_fallback():
+    lines = [{"type": "user", "timestamp": "2026-05-15T10:00:00Z", "message": {"content": 'tool said {"timestamp": "2026-05-20T00:00:00Z"}'}},
+             {"type": "assistant", "timestamp": "2026-05-15T22:59:00Z"}]
+    rt = render.record_times(lines)
+    assert rt[-1].isoformat().startswith("2026-05-15T22:59")
+    fb = render.record_times([{"role": "user"}], "2026-03-27 04:10:00+05:30")
+    assert fb[0].date().isoformat() == "2026-03-26"          # IST created_at converted to its UTC date

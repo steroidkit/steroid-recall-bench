@@ -37,6 +37,8 @@ def env_for(ctx: dict) -> dict:
     e = {k: os.environ[k] for k in ("TERM", "LANG", "USER", "LOGNAME") if k in os.environ}
     h = str(ctx["home"])
     e.update({"HOME": h, "USERPROFILE": h, "TMPDIR": h + "/tmp", "PATH": f"{ctx['shims']}:/usr/bin:/bin:/usr/sbin:/sbin",
+              # dataset timestamps are UTC; without this Steroid shows local (IST) dates and evening sessions land a day late
+              "TZ": "UTC",
               "STEROID_KEYRING_SERVICE_NAME": f"steroid-bench-{ctx['id']}", "STEROID_TELEMETRY_DISABLED": "1",
               "DO_NOT_TRACK": "1", "STEROID_DISABLE_AUTOUPDATE": "1", "STEROID_EVICT_INPROCESS_SESSIONS": "0",
               "OPENAI_API_KEY": openai_key()})

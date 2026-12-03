@@ -13,7 +13,7 @@ import json
 import os
 import re
 import subprocess
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .common import CFG
@@ -107,6 +107,26 @@ def _turns_cursor(lines) -> tuple[list[dict], str | None]:
 PARSERS = {"Claude Code": _turns_claude, "Codex": _turns_codex, "Cursor": _turns_cursor}
 
 
+def _utc(stamp: str) -> datetime | None:
+    try:
+        d = datetime.fromisoformat(str(stamp).strip().replace("Z", "+00:00").replace(" ", "T", 1))
+    except ValueError:
+        return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc)
+
+
+def record_times(lines: list[dict], fallback: str = "") -> list[datetime]:
+    """UTC times of TOP-LEVEL records only (never timestamps quoted inside message text or tool output). Formats without per-record
+    times (Cursor CLI) fall back to the dataset's created_at, converted to UTC."""
+    ts = [d for d in (_utc(o["timestamp"]) for o in lines if isinstance(o, dict) and isinstance(o.get("timestamp"), str)) if d]
+    if not ts and fallback:
+        d = _utc(fallback)
+        ts = [d] if d else []
+    return sorted(ts)
+
+
 def parse(path: Path, agent: str, fallback_date: str = "") -> dict:
     lines = []
     for ln in path.open(encoding="utf-8", errors="replace"):
@@ -116,8 +136,13 @@ def parse(path: Path, agent: str, fallback_date: str = "") -> dict:
             continue
     turns, title = PARSERS[agent](lines)
     first_user = next((t["text"] for t in turns if t["role"] == "user"), "")
-    date = next((t["ts"][:10] for t in turns if t["ts"]), "") or fallback_date[:10]
-    return {"agent": agent, "source": SOURCE[agent], "date": date,
+    rt = record_times(lines, fallback_date)
+    date = rt[0].date().isoformat() if rt else fallback_date[:10]
+    last = rt[-1].date().isoformat() if rt else date
+    for t in turns:   # normalise per-turn stamps to UTC dates for gold/turn-date use
+        d = _utc(t["ts"]) if t["ts"] else None
+        t["ts"] = d.isoformat() if d else t["ts"]
+    return {"agent": agent, "source": SOURCE[agent], "date": date, "last_date": last, "span": [date, last],
             "title": (title or " ".join(first_user.split())[:50] or "untitled").strip(), "turns": turns}
 
 
@@ -144,7 +169,8 @@ def pairs(session: dict) -> list[tuple[str, str]]:
 
 
 def header(session: dict) -> str:
-    return f'(Session "{session["title"]}" · {session["source"]} · {session["date"]})'
+    # one date per session, the SAME one Steroid shows (last activity, UTC), so both systems get identical date information
+    return f'(Session "{session["title"]}" · {session["source"]} · {session.get("last_date") or session["date"]})'
 
 
 def mem0_pairs(session: dict) -> list[list[dict]]:
@@ -166,12 +192,16 @@ def _rewrite(text: str, proj: str) -> str:
 
 
 def _session_epoch(raw: str, fallback: str) -> float:
-    """Steroid dates a session by its file's mtime, so mtime must be the session's real last-activity time
-    (last transcript timestamp, else the dataset's created_at) - not the moment we copied the file."""
-    ms = re.findall(r'"timestamp":\s*"(\d{4}-\d{2}-\d{2}T[0-9:.]+(?:Z|[+-]\d{2}:\d{2})?)"', raw)
-    s = ms[-1] if ms else fallback
-    d = datetime.fromisoformat(s.replace("Z", "+00:00"))
-    return d.timestamp()
+    """Steroid dates a session by its file's mtime, so mtime must be the session's real last-activity time: the latest TOP-LEVEL
+    record timestamp (UTC), else the dataset's created_at - never a timestamp quoted inside text, never the copy time."""
+    lines = []
+    for ln in raw.splitlines():
+        try:
+            lines.append(json.loads(ln))
+        except ValueError:
+            continue
+    rt = record_times(lines, fallback)
+    return rt[-1].timestamp()
 
 
 def place_native(unit: dict, home: Path) -> Path:
