@@ -67,15 +67,25 @@ async def run(args) -> None:
                                                    "runs": args.runs, "manifest_hash": json.loads((ROOT / "corpus/manifest.json").read_text())["manifest_hash"]}))
     sem = asyncio.Semaphore(args.conc)
 
+    store = ROOT / "results" / "mem0_store"   # ONE Mem0 store for all phases: ingest is resumable and never repeated
+    store.mkdir(parents=True, exist_ok=True)
+
     async def ingest(u):
         async with sem:
-            return await mem0_run.ingest_unit(u, out / f"mem0_ingest_{u['id']}.jsonl")
+            return await mem0_run.ingest_unit(u, store / f"ingest_{u['id']}.jsonl")
 
     print("mem0 ingest:", await asyncio.gather(*(ingest(u) for u in units)), flush=True)
     for r in range(args.runs):
-        st = steroid_run.run_many(units, by_unit, args.phase, r, out, conc=args.conc)
-        mm = asyncio.gather(*(mem0_run.ask_unit(u["id"], by_unit.get(u["id"], []), r, out / f"mem0_{u['id']}_r{r}.jsonl") for u in units))
-        print(f"run {r}: steroid", await st, "\n        mem0", await mm, flush=True)
+        # arms run ONE AFTER THE OTHER so neither is slowed or rate-limited by the other's traffic
+        st = await steroid_run.run_many(units, by_unit, args.phase, r, out, conc=args.steroid_conc)
+        msem = asyncio.Semaphore(args.conc)
+
+        async def ask(u):
+            async with msem:
+                return await mem0_run.ask_unit(u["id"], by_unit.get(u["id"], []), r, out / f"mem0_{u['id']}_r{r}.jsonl")
+
+        mm = await asyncio.gather(*(ask(u) for u in units))
+        print(f"run {r}: steroid", st, "\n        mem0", mm, flush=True)
     items = collect_items(out, {q["id"]: q for q in qs})
     rule_judge_temporal(items, out / "judge.jsonl")
     await judge_many([i for i in items if i["answer"] and not i.get("span")], out / "judge.jsonl", args.phase)
@@ -155,7 +165,8 @@ def write_report(phase: str, qs: list[dict]) -> None:
             bc = summ[arm]["acc"].get("by_class", {}).get(c)
             cells.append(f"{bc['acc']:.2f} (n={bc['n']})" if bc else "-")
         L.append(f"| {c} | " + " | ".join(cells) + " |")
-    ing = [r for f in out.glob("mem0_ingest_*.jsonl") for r in _jl(f)]
+    ing = [r for f in (ROOT / "results" / "mem0_store").glob("ingest_*.jsonl") for r in _jl(f)] or \
+          [r for f in out.glob("mem0_ingest_*.jsonl") for r in _jl(f)]
     ing_usd = ledger_by_tag(DATA / "ledgers", phase).get(phase, {"usd": 0})["usd"]
     per_add = ing_usd / max(1, sum(1 for r in ing if r["ok"]))
     st_q = summ["steroid"]["usd_mean"] + summ["steroid"]["judge_usd_mean"]
@@ -192,4 +203,5 @@ if __name__ == "__main__":
     r.add_argument("--questions", required=True)
     r.add_argument("--runs", type=int, default=1)
     r.add_argument("--conc", type=int, default=4)
+    r.add_argument("--steroid-conc", type=int, default=2)
     asyncio.run(run(ap.parse_args()))

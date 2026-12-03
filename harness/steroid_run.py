@@ -91,8 +91,11 @@ def _delta(before: dict, after: dict) -> dict:
 
 
 def _is_infra(answer: str | None, is_error: bool, usage: dict) -> bool:
+    """Infrastructure failure (retried, logged): an MCP error, a caller/provider error marker, no model call at all, or Steroid's own
+    caller timeout with ZERO tokens consumed (the model call never completed - seen only under our own rate-limit pressure)."""
     a = (answer or "")
-    return is_error or any(m in a for m in INFRA_MARKERS) or usage["calls"] == 0
+    zero_token_timeout = "timed out after" in a and usage.get("in", 0) == 0
+    return is_error or any(m in a for m in INFRA_MARKERS) or usage["calls"] == 0 or zero_token_timeout
 
 
 async def _call(session, query: str) -> dict:

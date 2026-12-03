@@ -23,3 +23,9 @@ def test_infra_detection():
     assert steroid_run._is_infra("Recalling OpenCode history, but OpenCode didn't respond", False, {"calls": 3})
     assert steroid_run._is_infra("fine", False, z)          # no model call at all = nothing was answered
     assert not steroid_run._is_infra("A real answer", False, {"calls": 2})
+
+
+def test_zero_token_timeout_is_infra_but_slow_real_answer_is_not():
+    t = "Recalling Claude Code history, but it timed out after 75s — skipping Claude Code."
+    assert steroid_run._is_infra(t, False, {"calls": 1, "in": 0})
+    assert not steroid_run._is_infra(t, False, {"calls": 2, "in": 12000})   # tokens were used: product behaviour, counts as wrong
