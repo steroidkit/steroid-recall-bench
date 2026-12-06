@@ -78,3 +78,34 @@ def test_study2_cap_counts_only_study2_spend(monkeypatch):
         common.check_cap(extra=243.0, phase="s2dev")
     with pytest.raises(RuntimeError, match="study-1"):
         common.check_cap(extra=200.0)        # study-1 rule still sums everything against its own 300 cap
+
+
+def test_h1_rule_floor_and_h2_wording():
+    from harness import s2_analyze as A
+    win = {"diff": 0.08, "ci_lo": 0.02, "ci_hi": 0.14}
+    assert A.decide_h1(win, 0.92) == "WIN"
+    assert A.decide_h1(win, 0.63) == "WIN on accuracy, fails the unanswerable floor"
+    assert A.decide_h1({"diff": 0.04, "ci_lo": 0.01, "ci_hi": 0.07}, 0.95) == "TIE"      # below the 5-point margin
+    assert A.decide_h1({"diff": -0.08, "ci_lo": -0.12, "ci_hi": -0.03}, 0.95) == "LOSS"
+    assert A.decide_h2({"ci_lo": 0.1, "ci_hi": 0.3}) == "improved" and A.decide_h2({"ci_lo": -0.1, "ci_hi": 0.2}) == "no clear change"
+
+
+def test_failed_runs_count_as_wrong_and_keys_carry_the_arm_label():
+    from harness import s2_analyze as A
+    rows = [{"unit": "u", "qid": "q1", "run": 0, "failed": False}, {"unit": "u", "qid": "q1", "run": 1, "failed": True}]
+    verd = {"s044:u:q1:r0": True, "s044:u:q1:r1": True}
+    assert A.scores(rows, "s044", verd) == {"q1": 0.5}
+
+
+def test_same_batch_items_interleave_arms_skip_failed_and_rule_judge_dates(tmp_path):
+    from harness import s2_judge as J
+    q = {"t1": {"class": "temporal", "question": "when?", "gold": "2026-04-01", "evidence": {"session_span": ["2026-04-01", "2026-04-02"]}},
+         "f1": {"class": "fact", "question": "what?", "gold": "x"}}
+    rows = {lab: [{"unit": "u", "qid": qid, "run": 0, "failed": lab == "mem0" and qid == "f1", "answer": "On 2026-04-02 we did x"}
+                  for qid in q] for lab in ("s044", "s042", "mem0")}
+    items = J.items_for(rows, q)
+    assert {i["key"].split(":")[0] for i in items} == {"s044", "s042", "mem0"} and len(items) == 6
+    assert next(i for i in items if i["key"] == "mem0:u:f1:r0")["answer"] is None
+    out = tmp_path / "j.jsonl"
+    assert J.rule_judge(items, out) == 3 and J.rule_judge(items, out) == 0          # resumable
+    assert all(json.loads(l)["verdict"] == "PASS" for l in out.open())

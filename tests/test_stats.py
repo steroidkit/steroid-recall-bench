@@ -81,7 +81,7 @@ def test_pipeline_refuses_mismatched_split(tmp_path, monkeypatch):
     from harness import pipeline
     qf = tmp_path / "q.jsonl"
     qf.write_text(json.dumps({"id": "dataq:001", "unit": "dataq", "class": "fact", "question": "q", "gold": "g"}))
-    monkeypatch.setattr(pipeline, "check_services", lambda *a: None)
+    monkeypatch.setattr(pipeline, "check_services", lambda *a, **k: None)
     monkeypatch.setattr(pipeline, "load_units", lambda a: [{"id": "reh-git-sync", "sessions": []}])
     args = types.SimpleNamespace(questions=str(qf), phase="x", runs=1, conc=1, steroid_conc=1, units=None, split="rehearsal")
     with pytest.raises(SystemExit):

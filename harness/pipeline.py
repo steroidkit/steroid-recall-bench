@@ -44,8 +44,10 @@ def load_units(args) -> list[dict]:
     return [u for u in m["units"] if u["split"] == args.split]
 
 
-def check_services(arms: tuple[str, ...] = ("steroid", "mem0")) -> None:
-    need = [("logging proxy", "http://127.0.0.1:8899/")] + ([("mem0", CFG["mem0"]["host"] + "/health")] if "mem0" in arms else [])
+def check_services(arms: tuple[str, ...] = ("steroid", "mem0"), judge: bool = True) -> None:
+    # the proxy carries Mem0's and the judge's calls; Steroid's go through OpenCode (costed from its own DB)
+    proxy = [("logging proxy", "http://127.0.0.1:8899/")] if (judge or "mem0" in arms) else []
+    need = proxy + ([("mem0", CFG["mem0"]["host"] + "/health")] if "mem0" in arms else [])
     for name, url in need:
         try:
             urllib.request.urlopen(url, timeout=5)
@@ -57,7 +59,7 @@ def check_services(arms: tuple[str, ...] = ("steroid", "mem0")) -> None:
 
 async def run(args) -> None:
     arms = tuple(a.strip() for a in getattr(args, "arms", "steroid,mem0").split(",") if a.strip())
-    check_services(arms)
+    check_services(arms, judge=not getattr(args, "no_judge", False))
     units = load_units(args)
     qs = [json.loads(l) for l in Path(args.questions).open() if l.strip()]
     by_unit: dict[str, list[dict]] = {}
@@ -93,6 +95,9 @@ async def run(args) -> None:
 
         mm = await asyncio.gather(*(ask(u) for u in units)) if "mem0" in arms else []
         print(f"run {r}: steroid", st, "\n        mem0", mm, flush=True)
+    if getattr(args, "no_judge", False):   # study 2: all answer sets are judged together later (harness.s2_judge)
+        print("answers written; judging deferred (--no-judge)", flush=True)
+        return
     items = collect_items(out, {q["id"]: q for q in qs})
     rule_judge_temporal(items, out / "judge.jsonl")
     await judge_many([i for i in items if i["answer"] and not i.get("span")], out / "judge.jsonl", args.phase)
@@ -226,6 +231,7 @@ if __name__ == "__main__":
     r.add_argument("--conc", type=int, default=4)
     r.add_argument("--steroid-conc", type=int, default=2)
     r.add_argument("--arms", default="steroid,mem0", help="comma list; study-2 phases run 'steroid' only (Mem0 answers are reused)")
+    r.add_argument("--no-judge", action="store_true", help="write answers only; judge later in one batch (study 2)")
     rp = sub.add_parser("report", help="write the report for a phase over a question file (no model calls)")
     rp.add_argument("--phase", required=True)
     rp.add_argument("--questions", required=True)
