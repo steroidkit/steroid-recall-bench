@@ -68,14 +68,29 @@ def total() -> dict:
             "opencode": {k: round(v, 4) for k, v in o_counted.items()}, "phase0_manual": phase0_manual()}
 
 
-def check_cap(extra: float = 0.0) -> float:
-    t = total()["total_usd"]
-    cap = CFG["budget_usd"]["hard_cap"]
+def is_study2(phase: str | None) -> bool:
+    return bool(phase) and phase.startswith(CFG["study2"]["phase_prefix"])
+
+
+def study2_total() -> float:
+    """Study-2 spend only: proxy ledgers named <prefix>*.jsonl + OpenCode sandboxes under sbx/<prefix>*/."""
+    pre = CFG["study2"]["phase_prefix"]
+    p = sum(v for k, v in proxy_spend().items() if k.startswith(pre))
+    o = sum(v for k, v in opencode_spend().items() if k.startswith(pre))
+    return round(p + o, 4)
+
+
+def check_cap(extra: float = 0.0, phase: str | None = None) -> float:
+    if is_study2(phase):
+        t, cap, what = study2_total(), CFG["study2"]["hard_cap"], "study-2"
+    else:
+        t, cap, what = total()["total_usd"], CFG["budget_usd"]["hard_cap"], "study-1"
     if t + extra >= cap:
-        raise RuntimeError(f"spend ${t:.2f} (+${extra:.2f} planned) reached the ${cap} hard cap: STOP and report")
+        raise RuntimeError(f"{what} spend ${t:.2f} (+${extra:.2f} planned) reached the ${cap} hard cap: STOP and report")
     return t
 
 
 if __name__ == "__main__":
     print(json.dumps(total(), indent=1))
     print("cap:", CFG["budget_usd"]["hard_cap"])
+    print("study-2 spend:", study2_total(), "of cap", CFG["study2"]["hard_cap"])

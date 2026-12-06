@@ -17,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from . import mem0_run, steroid_run
-from .common import CFG, DATA, ROOT, total
+from .common import CFG, DATA, ROOT, study2_total, total
 from .judge import judge_many
 from .stats import accuracy, ledger_by_tag, per_question, percentile, temporal_verdict
 
@@ -44,8 +44,9 @@ def load_units(args) -> list[dict]:
     return [u for u in m["units"] if u["split"] == args.split]
 
 
-def check_services() -> None:
-    for name, url in (("logging proxy", "http://127.0.0.1:8899/"), ("mem0", CFG["mem0"]["host"] + "/health")):
+def check_services(arms: tuple[str, ...] = ("steroid", "mem0")) -> None:
+    need = [("logging proxy", "http://127.0.0.1:8899/")] + ([("mem0", CFG["mem0"]["host"] + "/health")] if "mem0" in arms else [])
+    for name, url in need:
         try:
             urllib.request.urlopen(url, timeout=5)
         except urllib.error.HTTPError:
@@ -55,7 +56,8 @@ def check_services() -> None:
 
 
 async def run(args) -> None:
-    check_services()
+    arms = tuple(a.strip() for a in getattr(args, "arms", "steroid,mem0").split(",") if a.strip())
+    check_services(arms)
     units = load_units(args)
     qs = [json.loads(l) for l in Path(args.questions).open() if l.strip()]
     by_unit: dict[str, list[dict]] = {}
@@ -78,22 +80,23 @@ async def run(args) -> None:
         async with sem:
             return await mem0_run.ingest_unit(u, store / f"ingest_{u['id']}.jsonl")
 
-    print("mem0 ingest:", await asyncio.gather(*(ingest(u) for u in units)), flush=True)
+    if "mem0" in arms:
+        print("mem0 ingest:", await asyncio.gather(*(ingest(u) for u in units)), flush=True)
     for r in range(args.runs):
         # arms run ONE AFTER THE OTHER so neither is slowed or rate-limited by the other's traffic
-        st = await steroid_run.run_many(units, by_unit, args.phase, r, out, conc=args.steroid_conc)
+        st = await steroid_run.run_many(units, by_unit, args.phase, r, out, conc=args.steroid_conc) if "steroid" in arms else []
         msem = asyncio.Semaphore(args.conc)
 
         async def ask(u):
             async with msem:
                 return await mem0_run.ask_unit(u["id"], by_unit.get(u["id"], []), r, out / f"mem0_{u['id']}_r{r}.jsonl")
 
-        mm = await asyncio.gather(*(ask(u) for u in units))
+        mm = await asyncio.gather(*(ask(u) for u in units)) if "mem0" in arms else []
         print(f"run {r}: steroid", st, "\n        mem0", mm, flush=True)
     items = collect_items(out, {q["id"]: q for q in qs})
     rule_judge_temporal(items, out / "judge.jsonl")
     await judge_many([i for i in items if i["answer"] and not i.get("span")], out / "judge.jsonl", args.phase)
-    write_report(args.phase, qs)
+    write_report(args.phase, qs, arms)
 
 
 def collect_items(out: Path, qmap: dict) -> list[dict]:
@@ -133,11 +136,11 @@ def make_batches(path: Path, k: int) -> None:
         print(f"batch {i + 1}: {len(part)} questions")
 
 
-def write_report(phase: str, qs: list[dict]) -> None:
+def write_report(phase: str, qs: list[dict], arms: tuple[str, ...] = ("steroid", "mem0")) -> None:
     out = ROOT / "results" / phase
     qmap = {q["id"]: q for q in qs}
     verd = {r["key"]: r["verdict"] == "PASS" for r in _jl(out / "judge.jsonl")}
-    rows = {"steroid": [], "mem0": []}
+    rows = {a: [] for a in ("steroid", "mem0") if a in arms}
     for arm in rows:
         for f in out.glob(f"{arm}_*_r*.jsonl"):
             if "ingest" not in f.name:
@@ -145,7 +148,7 @@ def write_report(phase: str, qs: list[dict]) -> None:
     led = ledger_by_tag(DATA / "ledgers")
     L = [f"# Report: phase `{phase}`", ""]
     summ = {}
-    for arm in ("steroid", "mem0"):
+    for arm in rows:
         vs, fails = [], 0
         for r in rows[arm]:
             k = f"{arm}:{r['unit']}:{r['qid']}:r{r['run']}"
@@ -186,8 +189,9 @@ def write_report(phase: str, qs: list[dict]) -> None:
           [r for f in out.glob("mem0_ingest_*.jsonl") for r in _jl(f)]
     ing_usd = ledger_by_tag(DATA / "ledgers", phase).get(phase, {"usd": 0})["usd"]
     per_add = ing_usd / max(1, sum(1 for r in ing if r["ok"]))
-    st_q = summ["steroid"]["usd_mean"] + summ["steroid"]["judge_usd_mean"]
-    mm_q = summ["mem0"]["usd_mean"] + summ["mem0"]["judge_usd_mean"]
+    zero = {"usd_mean": 0, "judge_usd_mean": 0}
+    st_q = summ.get("steroid", zero)["usd_mean"] + summ.get("steroid", zero)["judge_usd_mean"]
+    mm_q = summ.get("mem0", zero)["usd_mean"] + summ.get("mem0", zero)["judge_usd_mean"]
     global TEST_ADDS
     TEST_ADDS = TEST_ADDS or _test_adds()
     proj = {"steroid": st_q * 300 * 3, "mem0_questions": mm_q * 300 * 3, "mem0_ingest": per_add * TEST_ADDS}
@@ -196,14 +200,14 @@ def write_report(phase: str, qs: list[dict]) -> None:
           "## Projection for the full test (300 questions x 3 runs, both arms) [est. from this phase's means]",
           f"- Steroid: ${proj['steroid']:.0f}  |  Mem0 questions: ${proj['mem0_questions']:.0f}  |  Mem0 ingest ({TEST_ADDS} adds): ${proj['mem0_ingest']:.0f}",
           f"- **Projected test total: ${sum(proj.values()):.0f}**  (+ dev 60q ~${(st_q + mm_q) * 60:.0f}, rehearsal, contingency)",
-          f"- Spend to date (all phases): ${total()['total_usd']:.2f} of ${CFG['budget_usd']['hard_cap']} hard cap", "",
+          f"- Spend to date (all phases): ${total()['total_usd']:.2f}; study 2: ${study2_total():.2f} of ${CFG['study2']['hard_cap']} cap", "",
           "## Per question", "| key | gold | steroid | mem0 |", "|---|---|---|---|"]
     for q in qs:
         def cell(arm):
             vs = [("FAILED-RUN" if r["failed"] else ("PASS" if verd.get(f"{arm}:{r['unit']}:{r['qid']}:r{r['run']}") else "FAIL"))
                   for r in rows[arm] if r["qid"] == q["id"]]
             return ",".join(vs) or "-"
-        L.append(f"| {q['id']} ({q['class']}) | {q['gold'][:60]} | {cell('steroid')} | {cell('mem0')} |")
+        L.append(f"| {q['id']} ({q['class']}) | {q['gold'][:60]} | " + " | ".join(cell(a) if a in rows else "-" for a in ("steroid", "mem0")) + " |")
     (out / "report.md").write_text("\n".join(L))
     (out / "summary.json").write_text(json.dumps({"summary": summ, "projection": proj, "per_add_usd": per_add}, indent=1, default=float))
     print("\n".join(L[:12]))
@@ -221,9 +225,11 @@ if __name__ == "__main__":
     r.add_argument("--runs", type=int, default=1)
     r.add_argument("--conc", type=int, default=4)
     r.add_argument("--steroid-conc", type=int, default=2)
+    r.add_argument("--arms", default="steroid,mem0", help="comma list; study-2 phases run 'steroid' only (Mem0 answers are reused)")
     rp = sub.add_parser("report", help="write the report for a phase over a question file (no model calls)")
     rp.add_argument("--phase", required=True)
     rp.add_argument("--questions", required=True)
+    rp.add_argument("--arms", default="steroid,mem0")
     bt = sub.add_parser("batches", help="split a question file into k batches, round-robin over a seeded order")
     bt.add_argument("--questions", required=True)
     bt.add_argument("--k", type=int, default=3)
@@ -231,6 +237,6 @@ if __name__ == "__main__":
     if a.cmd == "run":
         asyncio.run(run(a))
     elif a.cmd == "report":
-        write_report(a.phase, [json.loads(l) for l in Path(a.questions).open() if l.strip()])
+        write_report(a.phase, [json.loads(l) for l in Path(a.questions).open() if l.strip()], tuple(a.arms.split(",")))
     else:
         make_batches(Path(a.questions), a.k)

@@ -34,6 +34,18 @@ budget_usd:
   hard_cap: 300
   report_at: [100, 200]
   rehearsal_projection_cap: 250
+# Study 2 (owner GO 2026-12-07): released Steroid 0.4.4 (Step 0 selection) vs the study-1 answers of Mem0 and Steroid 0.4.2.
+# Phases whose name starts with "s2" use these settings, their own sandboxes (sbx/s2/<unit>) and their own spend cap.
+study2:
+  phase_prefix: s2
+  steroid_version: 0.4.4
+  steroid_bin: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/steroid-0.4.4-release/steroid-macos-arm64
+  steroid_sha256: b9a4c98d97d70f33c2644a961e798b68cc9e2e766b83a6ae5da75e997536c6af   # release asset, steroidkit/releases v0.4.4
+  model_pack: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/steroid-0.4.4-release/pack
+  model_pack_archive_sha256: ae8002a216d7a95a5767bbe08aef353b2479f5196fb40904648538bb9dd28001   # models-v1, macos-arm64
+  opencode: /Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode   # pinned copy of the study-1 caller (v2.3.0)
+  rerank: "on"          # STEROID_STEP0_RERANK pinned so the machine's `auto` calibration cannot switch the reranker off mid-study
+  hard_cap: 250         # USD, study 2 only (ledgers and sandboxes whose names start with the prefix)
 selection:
   seed: "steroid-recall-bench-2026-12"
   max_sessions_per_unit: 30
