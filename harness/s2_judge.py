@@ -10,14 +10,17 @@ import argparse
 import asyncio
 import hashlib
 import json
+import os
 from pathlib import Path
 
 from .common import ROOT
 from .judge import judge_many
 from .stats import temporal_verdict
 
-SOURCES = {"s044": ("s2test", "steroid"), "s042": ("test", "steroid"), "mem0": ("test", "mem0")}
-OUT = ROOT / "results" / "s2test" / "judge_same_batch.jsonl"
+# BENCH_PHASE: the phase holding the build under test (default s2test = our 0.4.4 run; use your own, e.g. s2mine, to test another build)
+PHASE = os.environ.get("BENCH_PHASE", "s2test")
+SOURCES = {"s044": (PHASE, "steroid"), "s042": ("test", "steroid"), "mem0": ("test", "mem0")}
+OUT = ROOT / "results" / PHASE / "judge_same_batch.jsonl"
 SEED = "study2-judge-20261207"
 
 
@@ -69,7 +72,7 @@ async def main(qpath: str, expect_runs: int = 3) -> None:
     items = items_for(rows, qmap)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     print("rule-judged:", rule_judge(items, OUT), flush=True)
-    await judge_many([i for i in items if i["answer"] and not i.get("span")], OUT, "s2judge")
+    await judge_many([i for i in items if i["answer"] and not i.get("span")], OUT, "s2judge" if PHASE == "s2test" else f"{PHASE}-judge")
     print("judged:", len(_jl(OUT)), "verdicts in", OUT, flush=True)
 
 

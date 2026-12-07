@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .common import ROOT
-from .s2_judge import OUT as SAME_BATCH, answer_rows
+from .s2_judge import OUT as SAME_BATCH, PHASE, answer_rows
 from .stats import accuracy, paired_bootstrap, per_question, percentile
 
 SEED = 20261207
@@ -93,7 +93,7 @@ def main(qpath: str) -> dict:
         "selection_ms_p50": percentile([s["timings_ms"]["total"] for s in sel if s.get("timings_ms")], 50),
         "selection_ms_p95": percentile([s["timings_ms"]["total"] for s in sel if s.get("timings_ms")], 95),
     }
-    out = ROOT / "results" / "s2test"
+    out = ROOT / "results" / PHASE
     (out / "analysis.json").write_text(json.dumps(res, indent=1, default=float))
     pct = lambda x: f"{100 * x:.1f}%"
     L = ["# Study 2 analysis (pre-registered, PREREGISTRATION-2 §6)", "",

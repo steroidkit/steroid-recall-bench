@@ -19,7 +19,7 @@ import numpy as np
 from . import common, stats
 from .common import DATA, ROOT
 from .report_data import ABSTAIN, LABELS, arm_ci, evidence_selected
-from .s2_judge import OUT as SAME_BATCH, answer_rows
+from .s2_judge import OUT as SAME_BATCH, PHASE, answer_rows
 
 SEED = 20261207
 ARMS = ("s044", "mem0", "s042")
@@ -33,7 +33,7 @@ def _jl(p: Path) -> list[dict]:
 def build(qpath: str) -> dict:
     Q = {q["id"]: q for q in _jl(Path(qpath))}
     J = {r["key"]: r["verdict"] == "PASS" for r in _jl(SAME_BATCH)}
-    A = json.loads((ROOT / "results" / "s2test" / "analysis.json").read_text())
+    A = json.loads((ROOT / "results" / PHASE / "analysis.json").read_text())
     rows = answer_rows(set(Q))
     passed = lambda a, r: (not r["failed"]) and J.get(f"{a}:{r['unit']}:{r['qid']}:r{r['run']}", False)
     sc = {a: stats.per_question([{"qid": r["qid"], "run": r["run"], "pass": passed(a, r)} for r in rs]) for a, rs in rows.items()}
@@ -89,13 +89,13 @@ def build(qpath: str) -> dict:
         v = sorted(peaks.values())
         d["step0"]["peak_rss_mb_max"] = round(v[-1] / 1024)
         d["step0"]["peak_rss_mb_median"] = round(v[len(v) // 2] / 1024)
-    d["audit"] = json.loads((ROOT / "results" / "s2test" / "audit.json").read_text())
+    d["audit"] = json.loads((ROOT / "results" / PHASE / "audit.json").read_text())
     d["audit"].pop("disagreements", None)
     d["audit_study1"] = {k: v for k, v in s1["audit"].items() if k != "disagreements"}
     led = {k: v for k, v in common.proxy_spend().items() if k.startswith("s2")}
     usd = lambda ph: sum(r["usage"]["usd"] for f in (ROOT / "results" / ph).glob("steroid_*_r*.jsonl") for r in _jl(f))
     dry = usd("s2smoke") + usd("s2dev") + usd("s2neg") + sum(v for k, v in led.items() if k in ("s2smoke", "s2dev", "s2neg"))
-    test_answers = usd("s2test")
+    test_answers = usd(PHASE)
     judging = led.get("s2judge", 0.0)
     total = common.study2_total()
     d["spend"] = {"total": total, "cap": common.CFG["study2"]["hard_cap"], "parts": [

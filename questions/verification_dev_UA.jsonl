@@ -1,0 +1,9 @@
+{"id": "cipher-box:060", "unit": "cipher-box", "terms": 8, "best_session": "2026-07-29_claude-code_85925e76.md", "best_hits": 8, "hit_terms": ["agent", "belongs", "commit", "happens", "hooks", "session", "sibling", "worktrees"], "flagged": true}
+{"id": "cipher-box:062", "unit": "cipher-box", "terms": 6, "best_session": "2026-06-17_claude-code_f39cbb5d.md", "best_hits": 3, "hit_terms": ["action", "document", "forms"], "flagged": false}
+{"id": "cli-computermo:059", "unit": "cli-computermo", "terms": 7, "best_session": "2026-06-26_claude-code_65bd6f32.md", "best_hits": 4, "hit_terms": ["config", "options", "settle", "shared"], "flagged": false}
+{"id": "cli-peyton:063", "unit": "cli-peyton", "terms": 3, "best_session": "2026-08-13_claude-code_2b50cb54.md", "best_hits": 3, "hit_terms": ["landing", "moving", "version"], "flagged": true}
+{"id": "cli-pfleidi:063", "unit": "cli-pfleidi", "terms": 7, "best_session": "2026-06-03_claude-code_a38d5b65.md", "best_hits": 6, "hit_terms": ["copilot", "during", "issue", "migration", "raised", "setup"], "flagged": true}
+{"id": "code-insights:055", "unit": "code-insights", "terms": 4, "best_session": "2026-03-02_claude-code_227fb1b2.md", "best_hits": 2, "hit_terms": ["provider", "rename"], "flagged": false}
+{"id": "dataq:055", "unit": "dataq", "terms": 6, "best_session": "2026-07-05_claude-code_4feb9be8.md", "best_hits": 4, "hit_terms": ["enable", "option", "program", "terminal"], "flagged": true}
+{"id": "lock-code-manager:060", "unit": "lock-code-manager", "terms": 7, "best_session": "2026-08-25_claude-code_cd25197e.md", "best_hits": 6, "hit_terms": ["backoff", "component", "entries", "failed", "implements", "republish"], "flagged": true}
+{"id": "right-agent:059", "unit": "right-agent", "terms": 8, "best_session": "2026-05-27_claude-code_8f4bcd74.md", "best_hits": 5, "hit_terms": ["agents", "parallel", "reviewer", "tradeoff", "workers"], "flagged": true}

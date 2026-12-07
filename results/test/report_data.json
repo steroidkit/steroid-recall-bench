@@ -1,0 +1,286 @@
+{
+ "n_questions": 300,
+ "runs": 3,
+ "decision": "LOSS",
+ "paired": {
+  "n": 300,
+  "diff": -0.2077777777777778,
+  "ci_lo": -0.26888888888888884,
+  "ci_hi": -0.1477777777777778,
+  "discordant": 174
+ },
+ "arms": {
+  "steroid": {
+   "acc": 0.35333333333333333,
+   "ci": [
+    0.30777777777777776,
+    0.39888888888888885
+   ]
+  },
+  "mem0": {
+   "acc": 0.5611111111111111,
+   "ci": [
+    0.5077777777777777,
+    0.6144444444444443
+   ]
+  }
+ },
+ "by_class": [
+  {
+   "key": "decision",
+   "label": "Decisions",
+   "n": 66,
+   "steroid": 0.297979797979798,
+   "mem0": 0.6868686868686869,
+   "diff": -0.3888888888888889,
+   "ci": [
+    -0.5303030303030303,
+    -0.24242424242424243
+   ]
+  },
+  {
+   "key": "fact",
+   "label": "Facts",
+   "n": 70,
+   "steroid": 0.22857142857142856,
+   "mem0": 0.5333333333333332,
+   "diff": -0.30476190476190473,
+   "ci": [
+    -0.43333333333333335,
+    -0.1761904761904762
+   ]
+  },
+  {
+   "key": "temporal",
+   "label": "Dates",
+   "n": 41,
+   "steroid": 0.39837398373983735,
+   "mem0": 0.6504065040650406,
+   "diff": -0.2520325203252033,
+   "ci": [
+    -0.4227642276422765,
+    -0.0731707317073171
+   ]
+  },
+  {
+   "key": "tool-input",
+   "label": "Files changed",
+   "n": 83,
+   "steroid": 0.1887550200803213,
+   "mem0": 0.3092369477911646,
+   "diff": -0.1204819277108434,
+   "ci": [
+    -0.2168674698795181,
+    -0.028112449799196793
+   ]
+  },
+  {
+   "key": "unanswerable",
+   "label": "Not discussed",
+   "n": 40,
+   "steroid": 0.9583333333333333,
+   "mem0": 0.8333333333333334,
+   "diff": 0.125,
+   "ci": [
+    0.041666666666666664,
+    0.2333333333333333
+   ]
+  }
+ ],
+ "by_unit": [
+  {
+   "key": "cipher-box",
+   "n": 42,
+   "steroid": 0.37301587301587297,
+   "mem0": 0.611111111111111,
+   "diff": -0.23809523809523808,
+   "ci": [
+    -0.38888888888888895,
+    -0.08730158730158731
+   ]
+  },
+  {
+   "key": "cli-computermo",
+   "n": 37,
+   "steroid": 0.38738738738738737,
+   "mem0": 0.5585585585585585,
+   "diff": -0.1711711711711712,
+   "ci": [
+    -0.33333333333333337,
+    -0.009009009009009016
+   ]
+  },
+  {
+   "key": "cli-peyton",
+   "n": 36,
+   "steroid": 0.2777777777777778,
+   "mem0": 0.6481481481481481,
+   "diff": -0.3703703703703704,
+   "ci": [
+    -0.5370370370370371,
+    -0.19444444444444448
+   ]
+  },
+  {
+   "key": "cli-pfleidi",
+   "n": 40,
+   "steroid": 0.36666666666666664,
+   "mem0": 0.5416666666666666,
+   "diff": -0.17500000000000002,
+   "ci": [
+    -0.325,
+    -0.025000000000000012
+   ]
+  },
+  {
+   "key": "code-insights",
+   "n": 32,
+   "steroid": 0.35416666666666663,
+   "mem0": 0.5520833333333333,
+   "diff": -0.19791666666666669,
+   "ci": [
+    -0.3541666666666667,
+    -0.041666666666666685
+   ]
+  },
+  {
+   "key": "dataq",
+   "n": 38,
+   "steroid": 0.22807017543859648,
+   "mem0": 0.47368421052631576,
+   "diff": -0.24561403508771926,
+   "ci": [
+    -0.42105263157894735,
+    -0.07017543859649122
+   ]
+  },
+  {
+   "key": "lock-code-manager",
+   "n": 37,
+   "steroid": 0.41441441441441446,
+   "mem0": 0.47747747747747743,
+   "diff": -0.06306306306306307,
+   "ci": [
+    -0.27027027027027034,
+    0.14414414414414414
+   ]
+  },
+  {
+   "key": "right-agent",
+   "n": 38,
+   "steroid": 0.42105263157894735,
+   "mem0": 0.6228070175438597,
+   "diff": -0.20175438596491233,
+   "ci": [
+    -0.3771929824561403,
+    -0.026315789473684223
+   ]
+  }
+ ],
+ "why": {
+  "steroid": {
+   "answerable_runs": 780,
+   "answered": 0.47307692307692306,
+   "correct_when_answered": 0.5501355013550135,
+   "correct_overall": 0.2602564102564103,
+   "evidence_selected": 0.36666666666666664
+  },
+  "mem0": {
+   "answerable_runs": 780,
+   "answered": 0.8179487179487179,
+   "correct_when_answered": 0.6347962382445141,
+   "correct_overall": 0.5192307692307693
+  }
+ },
+ "ops": {
+  "steroid": {
+   "secs_p50": 6.7,
+   "secs_p95": 23.90999999999999,
+   "answer_usd_per_q": 0.05369954444444445,
+   "answer_input_tokens_per_q": 9018.644444444444,
+   "abstain_rate_on_answerable": 0.5269230769230769
+  },
+  "mem0": {
+   "secs_p50": 4.7,
+   "secs_p95": 12.104999999999995,
+   "answer_usd_per_q": 0.025053203333333333,
+   "answer_input_tokens_per_q": 13096.18888888889,
+   "abstain_rate_on_answerable": 0.18205128205128204
+  }
+ },
+ "mem0_ingest": {
+  "adds": 5328,
+  "failed": 0,
+  "memories": 21059,
+  "usd": 6.406
+ },
+ "audit": {
+  "sample": 311,
+  "graded_by_panel": 311,
+  "agreement": 0.9453,
+  "by_arm": {
+   "steroid": {
+    "n": 152,
+    "agreement": 0.9803,
+    "judge_pass_rate": 0.3224,
+    "panel_pass_rate": 0.3289
+   },
+   "mem0": {
+    "n": 159,
+    "agreement": 0.9119,
+    "judge_pass_rate": 0.5535,
+    "panel_pass_rate": 0.5409
+   }
+  },
+  "disagreements": {
+   "mem0: judge PASS / panel FAIL": 8,
+   "mem0: judge FAIL / panel PASS": 6,
+   "steroid: judge FAIL / panel PASS": 2,
+   "steroid: judge PASS / panel FAIL": 1
+  }
+ },
+ "spend": {
+  "total": 112.374,
+  "cap": 300,
+  "parts": [
+   [
+    "Feasibility and rehearsals",
+    5.31
+   ],
+   [
+    "Question preparation",
+    13.04
+   ],
+   [
+    "Dev run (incl. one-time Mem0 ingest)",
+    13.53
+   ],
+   [
+    "Test run",
+    80.5
+   ]
+  ]
+ },
+ "corpus": {
+  "units": 8,
+  "sessions": 240,
+  "by_agent": {
+   "Claude Code": 209,
+   "Codex": 26,
+   "Cursor CLI": 5
+  }
+ },
+ "verification": {
+  "answerable": 348,
+  "stage_a_verified": 348,
+  "stage_b_checked": 81,
+  "stage_b_verified": 79,
+  "jury": [
+   "Claude Opus",
+   "Claude Sonnet",
+   "GPT-6.1 Sol",
+   "Gemini 4 Argon",
+   "Kimi K3"
+  ]
+ }
+}

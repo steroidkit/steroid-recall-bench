@@ -1,0 +1,74 @@
+{
+ "summary": {
+  "steroid": {
+   "acc": {
+    "overall": 0.3333333333333333,
+    "n": 6,
+    "by_class": {
+     "decision": {
+      "acc": 0.0,
+      "n": 1
+     },
+     "fact": {
+      "acc": 0.3333333333333333,
+      "n": 3
+     },
+     "tool-input": {
+      "acc": 0.0,
+      "n": 1
+     },
+     "unanswerable": {
+      "acc": 1.0,
+      "n": 1
+     }
+    }
+   },
+   "fails": 0,
+   "n": 6,
+   "secs_p50": 2.8499999999999996,
+   "secs_p95": 5.25,
+   "usd_mean": 0.015491666666666667,
+   "tok_in_mean": 5669.5,
+   "calls_mean": 2.3333333333333335,
+   "judge_usd_mean": 0.010597166666666666
+  },
+  "mem0": {
+   "acc": {
+    "overall": 1.0,
+    "n": 6,
+    "by_class": {
+     "decision": {
+      "acc": 1.0,
+      "n": 1
+     },
+     "fact": {
+      "acc": 1.0,
+      "n": 3
+     },
+     "tool-input": {
+      "acc": 1.0,
+      "n": 1
+     },
+     "unanswerable": {
+      "acc": 1.0,
+      "n": 1
+     }
+    }
+   },
+   "fails": 0,
+   "n": 6,
+   "secs_p50": 3.8,
+   "secs_p95": 4.300000000000001,
+   "usd_mean": 0.031618,
+   "tok_in_mean": 14377.833333333334,
+   "calls_mean": 1.3333333333333333,
+   "judge_usd_mean": 0.005202666666666667
+  }
+ },
+ "projection": {
+  "steroid": 23.47995,
+  "mem0_questions": 33.138600000000004,
+  "mem0_ingest": 7.937685541666672
+ },
+ "per_add_usd": 0.0011046041666666674
+}

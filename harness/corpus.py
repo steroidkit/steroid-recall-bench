@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -94,7 +95,7 @@ def _fetch(s: dict, token: str) -> None:
 
 
 def download(m: dict) -> None:
-    token = Path(CFG["paths"]["hf_token_file"]).expanduser().read_text().strip()
+    token = os.environ.get("HF_TOKEN") or Path(CFG["paths"]["hf_token_file"]).expanduser().read_text().strip()
     allsess = [s for u in m["units"] for s in u["sessions"]]
     with ThreadPoolExecutor(6) as ex:
         list(ex.map(lambda s: _fetch(s, token), allsess))

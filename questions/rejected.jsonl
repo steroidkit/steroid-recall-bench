@@ -1,0 +1,112 @@
+{"wid": "cli-peyton-w004", "unit": "cli-peyton", "why": "skipped by drafter: memory-file name only; low-value and leaks the answer"}
+{"wid": "cli-peyton-w010", "unit": "cli-peyton", "why": "skipped by drafter: scratchpad filename, low value"}
+{"wid": "cli-peyton-w012", "unit": "cli-peyton", "why": "skipped by drafter: edit path not verifiable from window; thin"}
+{"wid": "cli-peyton-w018", "unit": "cli-peyton", "why": "skipped by drafter: assistant conclusion truncated; no clear answer"}
+{"wid": "cli-peyton-w022", "unit": "cli-peyton", "why": "skipped by drafter: early brainstorm, no concrete decision visible"}
+{"wid": "cli-peyton-w023", "unit": "cli-peyton", "why": "skipped by drafter: diagnostic steps only, no decision"}
+{"wid": "cli-peyton-w032", "unit": "cli-peyton", "why": "references the session/window"}
+{"wid": "cli-peyton-w035", "unit": "cli-peyton", "why": "skipped by drafter: assistant conclusion truncated"}
+{"wid": "cli-peyton-w036", "unit": "cli-peyton", "why": "references the session/window"}
+{"wid": "cli-peyton-w040", "unit": "cli-peyton", "why": "skipped by drafter: yes/no trivial"}
+{"wid": "cli-peyton-w046", "unit": "cli-peyton", "why": "skipped by drafter: trivial chatter"}
+{"wid": "cli-peyton-w047", "unit": "cli-peyton", "why": "skipped by drafter: date ambiguity vs plan filename"}
+{"wid": "cli-peyton-w052", "unit": "cli-peyton", "why": "skipped by drafter: duplicates fact in w028"}
+{"wid": "cli-peyton-w055", "unit": "cli-peyton", "why": "skipped by drafter: generic MCP desktop-app topic"}
+{"wid": "cli-peyton-w058", "unit": "cli-peyton", "why": "skipped by drafter: generic complexity review"}
+{"wid": "cli-peyton-w060", "unit": "cli-peyton", "why": "skipped by drafter: generic backup-key topic"}
+{"wid": "cli-pfleidi-w001", "unit": "cli-pfleidi", "why": "skipped by drafter: thin/ambiguous: edits unrelated to the text or multiple unclear paths"}
+{"wid": "cli-pfleidi-w002", "unit": "cli-pfleidi", "why": "skipped by drafter: thin/ambiguous: edits unrelated to the text or multiple unclear paths"}
+{"wid": "cli-pfleidi-w011", "unit": "cli-pfleidi", "why": "skipped by drafter: thin/ambiguous: edits unrelated to the text or multiple unclear paths"}
+{"wid": "cli-pfleidi-w014", "unit": "cli-pfleidi", "why": "skipped by drafter: thin/ambiguous: edits unrelated to the text or multiple unclear paths"}
+{"wid": "cli-pfleidi-w019", "unit": "cli-pfleidi", "why": "skipped by drafter: proposal list / pause chatter without a settled decision"}
+{"wid": "cli-pfleidi-w031", "unit": "cli-pfleidi", "why": "skipped by drafter: proposal list / pause chatter without a settled decision"}
+{"wid": "cli-pfleidi-w045", "unit": "cli-pfleidi", "why": "skipped by drafter: thin: patch revert; no single checkable answer"}
+{"wid": "cli-pfleidi-w047", "unit": "cli-pfleidi", "why": "skipped by drafter: trivial command lookup"}
+{"wid": "cli-pfleidi-w055", "unit": "cli-pfleidi", "why": "skipped by drafter: generic test-quality chatter"}
+{"wid": "cli-pfleidi-w058", "unit": "cli-pfleidi", "why": "skipped by drafter: generic project-management/seeding chatter"}
+{"wid": "cli-pfleidi-w059", "unit": "cli-pfleidi", "why": "skipped by drafter: generic code-review-skill process discussion"}
+{"wid": "cli-computermo-w007", "unit": "cli-computermo", "why": "skipped by drafter: multi-file refactor window with no single clear main file; ambiguous answer"}
+{"wid": "cli-computermo-w016", "unit": "cli-computermo", "why": "tool-input gold names none of the edited files"}
+{"wid": "cli-computermo-w024", "unit": "cli-computermo", "why": "references the session/window"}
+{"wid": "cli-computermo-w028", "unit": "cli-computermo", "why": "skipped by drafter: naming discussion inconclusive (convert.go vs compact.go); no single answer"}
+{"wid": "cli-computermo-w029", "unit": "cli-computermo", "why": "skipped by drafter: same finding as w051 (trace from a different/older binary); avoid duplicate fact"}
+{"wid": "cli-computermo-w037", "unit": "cli-computermo", "why": "skipped by drafter: same redaction fact as w030; duplicate"}
+{"wid": "cli-computermo-w040", "unit": "cli-computermo", "why": "skipped by drafter: proposed layout later reconsidered in a following turn; not a settled answer"}
+{"wid": "cli-computermo-w055", "unit": "cli-computermo", "why": "skipped by drafter: same root-cause fact as w054; duplicate"}
+{"wid": "cli-computermo-w056", "unit": "cli-computermo", "why": "skipped by drafter: generic git shared-checkout mishap; own project could plausibly have same discussion"}
+{"wid": "cli-computermo-w057", "unit": "cli-computermo", "why": "skipped by drafter: generic release-please config topic; own project could plausibly have it"}
+{"wid": "cli-computermo-w062", "unit": "cli-computermo", "why": "skipped by drafter: about installing the Entire CLI itself; overlaps this project's own domain"}
+{"wid": "right-agent-w007", "unit": "right-agent", "why": "skipped by drafter: edit paths do not include the main fail-closed guard file; ambiguous multi-file answer"}
+{"wid": "right-agent-w008", "unit": "right-agent", "why": "skipped by drafter: edit paths messy (probe file, mixed files); no single clear answer"}
+{"wid": "right-agent-w010", "unit": "right-agent", "why": "skipped by drafter: edited file is an out-of-repo memory file; not a good tool-input question"}
+{"wid": "right-agent-w011", "unit": "right-agent", "why": "skipped by drafter: edit paths ambiguous relative to the debugging work"}
+{"wid": "right-agent-w012", "unit": "right-agent", "why": "skipped by drafter: only edit is a temp probe file"}
+{"wid": "right-agent-w015", "unit": "right-agent", "why": "skipped by drafter: many edited files across subagent tasks; no single clear answer"}
+{"wid": "right-agent-w025", "unit": "right-agent", "why": "skipped by drafter: thin: orchestration kickoff with no distinctive decision"}
+{"wid": "right-agent-w027", "unit": "right-agent", "why": "skipped by drafter: review findings truncated; no single clear answer"}
+{"wid": "right-agent-w039", "unit": "right-agent", "why": "skipped by drafter: duplicates the peak-minute cron fact already covered"}
+{"wid": "right-agent-w041", "unit": "right-agent", "why": "skipped by drafter: assistant answer is an unverified hypothesis later corrected"}
+{"wid": "right-agent-w049", "unit": "right-agent", "why": "skipped by drafter: same root-cause fact as the earlier provider-restart question"}
+{"wid": "right-agent-w056", "unit": "right-agent", "why": "skipped by drafter: Entire CLI upgrade could plausibly be discussed in the user's own project"}
+{"wid": "cipher-box-w002", "unit": "cipher-box", "why": "tool-input gold names none of the edited files"}
+{"wid": "cipher-box-w003", "unit": "cipher-box", "why": "skipped by drafter: edit paths are only throwaway scratchpad files; no clear task-level answer"}
+{"wid": "cipher-box-w005", "unit": "cipher-box", "why": "skipped by drafter: edit paths are a grab-bag of memory and planning docs, no single clear answer"}
+{"wid": "cipher-box-w006", "unit": "cipher-box", "why": "skipped by drafter: edit paths are memory files only; question would leak or be ambiguous"}
+{"wid": "cipher-box-w007", "unit": "cipher-box", "why": "skipped by drafter: edit paths are unrelated to the discussed task; ambiguous"}
+{"wid": "cipher-box-w009", "unit": "cipher-box", "why": "skipped by drafter: answer lives in the user's pasted plan, not in assistant or tool detail"}
+{"wid": "cipher-box-w014", "unit": "cipher-box", "why": "skipped by drafter: path is stated in the user prompt itself"}
+{"wid": "cipher-box-w016", "unit": "cipher-box", "why": "skipped by drafter: broad multi-file doc sweep; no single clear path"}
+{"wid": "cipher-box-w028", "unit": "cipher-box", "why": "skipped by drafter: trivial confirmation that a PR exists"}
+{"wid": "code-insights-w001", "unit": "code-insights", "why": "skipped by drafter: many unrelated doc files, no single answer"}
+{"wid": "code-insights-w006", "unit": "code-insights", "why": "skipped by drafter: edit_paths incomplete, key file unclear"}
+{"wid": "code-insights-w011", "unit": "code-insights", "why": "skipped by drafter: file later moved, ambiguous final path"}
+{"wid": "code-insights-w012", "unit": "code-insights", "why": "skipped by drafter: generic README edits"}
+{"wid": "code-insights-w016", "unit": "code-insights", "why": "skipped by drafter: path named in user prompt"}
+{"wid": "code-insights-w018", "unit": "code-insights", "why": "skipped by drafter: trivial status chatter"}
+{"wid": "code-insights-w019", "unit": "code-insights", "why": "skipped by drafter: trivial social post"}
+{"wid": "code-insights-w022", "unit": "code-insights", "why": "skipped by drafter: trivial PR creation"}
+{"wid": "code-insights-w026", "unit": "code-insights", "why": "skipped by drafter: duplicates w004 fact"}
+{"wid": "code-insights-w028", "unit": "code-insights", "why": "references the session/window"}
+{"wid": "code-insights-w032", "unit": "code-insights", "why": "skipped by drafter: trivial chatter"}
+{"wid": "code-insights-w035", "unit": "code-insights", "why": "skipped by drafter: internal LLM analysis JSON, not a real exchange"}
+{"wid": "code-insights-w037", "unit": "code-insights", "why": "skipped by drafter: internal LLM analysis JSON, not a real exchange"}
+{"wid": "code-insights-w040", "unit": "code-insights", "why": "skipped by drafter: internal LLM analysis JSON, not a real exchange"}
+{"wid": "code-insights-w049", "unit": "code-insights", "why": "skipped by drafter: duplicates #235 issue facts"}
+{"wid": "code-insights-w050", "unit": "code-insights", "why": "references the session/window"}
+{"wid": "code-insights-w052", "unit": "code-insights", "why": "skipped by drafter: duplicates w007 posthog fact"}
+{"wid": "code-insights-w061", "unit": "code-insights", "why": "skipped by drafter: generic term, could be own project"}
+{"wid": "code-insights-w062", "unit": "code-insights", "why": "skipped by drafter: generic redaction test plan, overlaps own project"}
+{"wid": "code-insights-w063", "unit": "code-insights", "why": "skipped by drafter: generic lint config, plausible in own project"}
+{"wid": "lock-code-manager-w003", "unit": "lock-code-manager", "why": "skipped by drafter: answer (memory filename) would leak the topic and is not a project source file"}
+{"wid": "lock-code-manager-w007", "unit": "lock-code-manager", "why": "skipped by drafter: edited paths are only memory notes; filename would leak the answer"}
+{"wid": "lock-code-manager-w012", "unit": "lock-code-manager", "why": "skipped by drafter: edit_paths cover both a committed feature and the drop-refresh change; main file is ambiguous"}
+{"wid": "lock-code-manager-w015", "unit": "lock-code-manager", "why": "skipped by drafter: edit paths span many unrelated files; no single clear answer"}
+{"wid": "lock-code-manager-w020", "unit": "lock-code-manager", "why": "skipped by drafter: answer is a LOC comparison / review list, not a decision"}
+{"wid": "lock-code-manager-w023", "unit": "lock-code-manager", "why": "skipped by drafter: assistant text is only investigative narration with no conclusion"}
+{"wid": "lock-code-manager-w033", "unit": "lock-code-manager", "why": "skipped by drafter: assistant text is only setup narration"}
+{"wid": "lock-code-manager-w041", "unit": "lock-code-manager", "why": "skipped by drafter: answer is public GitHub docs knowledge"}
+{"wid": "lock-code-manager-w043", "unit": "lock-code-manager", "why": "skipped by drafter: assistant text is only a scope clarification question"}
+{"wid": "lock-code-manager-w053", "unit": "lock-code-manager", "why": "skipped by drafter: assistant only asks a clarifying question; same topic covered by another window"}
+{"wid": "lock-code-manager-w056", "unit": "lock-code-manager", "why": "skipped by drafter: thin: only prints a plan file in terminal"}
+{"wid": "lock-code-manager-w059", "unit": "lock-code-manager", "why": "skipped by drafter: generic subagent workflow narration"}
+{"wid": "lock-code-manager-w062", "unit": "lock-code-manager", "why": "skipped by drafter: generic PR-chain housekeeping; plausibly the same in any project"}
+{"wid": "lock-code-manager-w063", "unit": "lock-code-manager", "why": "references the session/window"}
+{"wid": "dataq-w002", "unit": "dataq", "why": "skipped by drafter: edit_paths do not match the window's task"}
+{"wid": "dataq-w012", "unit": "dataq", "why": "skipped by drafter: edits span many unrelated files, no single answer"}
+{"wid": "dataq-w014", "unit": "dataq", "why": "skipped by drafter: edit target unclear from window"}
+{"wid": "dataq-w027", "unit": "dataq", "why": "skipped by drafter: spend-limit chatter, thin"}
+{"wid": "dataq-w029", "unit": "dataq", "why": "skipped by drafter: thin scaffold turn"}
+{"wid": "dataq-w030", "unit": "dataq", "why": "skipped by drafter: user prompt carries the answer"}
+{"wid": "dataq-w035", "unit": "dataq", "why": "skipped by drafter: thin confirmation"}
+{"wid": "dataq-w043", "unit": "dataq", "why": "references the session/window"}
+{"wid": "dataq-w054", "unit": "dataq", "why": "skipped by drafter: PR-body chatter, generic"}
+{"wid": "dataq-w056", "unit": "dataq", "why": "skipped by drafter: scanner names could overlap with own project"}
+{"wid": "dataq-w057", "unit": "dataq", "why": "skipped by drafter: PR numbers collide with own project; generic rebase"}
+{"wid": "dataq-w058", "unit": "dataq", "why": "skipped by drafter: generic coverage chatter"}
+{"wid": "dataq-w061", "unit": "dataq", "why": "skipped by drafter: redaction config could overlap with own project"}
+{"wid": "reh-git-sync-w009", "unit": "reh-git-sync", "why": "skipped by drafter: lookup of a run command; does not fit the decision class"}
+{"wid": "reh-git-sync-w012", "unit": "reh-git-sync", "why": "skipped by drafter: summary of a review file ending with a question to the user; no decision made"}
+{"wid": "reh-git-sync-w027", "unit": "reh-git-sync", "why": "skipped by drafter: explains the same change already covered by another window in this file"}
+{"wid": "reh-git-sync-w029", "unit": "reh-git-sync", "why": "skipped by drafter: test-subprocess convention could plausibly exist in this project too"}
+{"wid": "reh-agentmux-w000", "unit": "reh-agentmux", "why": "skipped by drafter: edit_paths mix hidden edits and a temp commit-message file; the files changed for this task cannot be tied to one clear answer"}
+{"wid": "reh-agentmux-w002", "unit": "reh-agentmux", "why": "skipped by drafter: thin window: only an investigation kickoff with no concrete decision or fact"}

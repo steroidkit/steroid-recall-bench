@@ -18,7 +18,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from . import render
-from .common import CFG, DATA, check_cap, is_study2, openai_key
+from .common import CFG, DATA, ROOT, check_cap, is_study2, openai_key
 
 BIN = Path(CFG["paths"]["steroid_bin"])
 OPENCODE = Path(CFG["paths"]["opencode"])
@@ -107,6 +107,10 @@ def study1_index(unit_id: str) -> dict[str, dict[str, tuple]]:
             out[ide] = {v["session_id"]: (v["date"], turns.get(v["session_id"], 0)) for v in by if v["kind"] == "session"}
         if out:
             return out
+    ref = ROOT / "corpus" / "index_reference.json"   # committed copy, for machines without study 1's sandboxes
+    if ref.exists():
+        units = json.loads(ref.read_text())["units"]
+        return {ide: {sid: tuple(v) for sid, v in d.items()} for ide, d in units.get(unit_id, {}).items()}
     return out
 
 

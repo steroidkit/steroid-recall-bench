@@ -18,16 +18,17 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import os
 import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from . import render
-from .common import CFG, ROOT
+from .common import CFG, DATA, ROOT
 
 SWE = Path(CFG["paths"]["swe_chat"])
-QV = Path("/Users/aaashish/Projects/steroidkit/steroid_client/.orchestrator/qverify")
+QV = Path(os.environ.get("BENCH_QVERIFY_DIR") or (DATA / "qverify"))
 BATCH = 10
 TOOL_CAP = 1500
 

@@ -1,0 +1,46 @@
+{
+ "summary": {
+  "steroid": {
+   "acc": {
+    "overall": 0.7833333333333333,
+    "n": 60,
+    "by_class": {
+     "decision": {
+      "acc": 0.7857142857142857,
+      "n": 14
+     },
+     "fact": {
+      "acc": 0.7857142857142857,
+      "n": 14
+     },
+     "temporal": {
+      "acc": 0.875,
+      "n": 8
+     },
+     "tool-input": {
+      "acc": 0.8666666666666667,
+      "n": 15
+     },
+     "unanswerable": {
+      "acc": 0.5555555555555556,
+      "n": 9
+     }
+    }
+   },
+   "fails": 0,
+   "n": 60,
+   "secs_p50": 6.55,
+   "secs_p95": 14.424999999999999,
+   "usd_mean": 0.073941,
+   "tok_in_mean": 28322.75,
+   "calls_mean": 1.0,
+   "judge_usd_mean": 0.005981299999999999
+  }
+ },
+ "projection": {
+  "steroid": 71.93007,
+  "mem0_questions": 0,
+  "mem0_ingest": 0.0
+ },
+ "per_add_usd": 0.0
+}

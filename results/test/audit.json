@@ -1,0 +1,25 @@
+{
+ "sample": 311,
+ "graded_by_panel": 311,
+ "agreement": 0.9453,
+ "by_arm": {
+  "steroid": {
+   "n": 152,
+   "agreement": 0.9803,
+   "judge_pass_rate": 0.3224,
+   "panel_pass_rate": 0.3289
+  },
+  "mem0": {
+   "n": 159,
+   "agreement": 0.9119,
+   "judge_pass_rate": 0.5535,
+   "panel_pass_rate": 0.5409
+  }
+ },
+ "disagreements": {
+  "mem0: judge PASS / panel FAIL": 8,
+  "mem0: judge FAIL / panel PASS": 6,
+  "steroid: judge FAIL / panel PASS": 2,
+  "steroid: judge PASS / panel FAIL": 1
+ }
+}

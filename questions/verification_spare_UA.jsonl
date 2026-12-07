@@ -1,0 +1,8 @@
+{"id": "right-agent:057", "unit": "right-agent", "terms": 5, "best_session": "2026-06-01_claude-code_93ac694f.md", "best_hits": 5, "hit_terms": ["became", "block", "chain", "issue", "merged"], "flagged": true}
+{"id": "cli-computermo:061", "unit": "cli-computermo", "terms": 10, "best_session": "2026-05-15_claude-code_5a330055.md", "best_hits": 8, "hit_terms": ["expose", "hooks", "instead", "minimal", "object", "tests", "whole", "window"], "flagged": true}
+{"id": "lock-code-manager:058", "unit": "lock-code-manager", "terms": 5, "best_session": "2026-03-30_claude-code_3f097ff1.md", "best_hits": 4, "hit_terms": ["found", "retry", "running", "verification"], "flagged": true}
+{"id": "cli-peyton:054", "unit": "cli-peyton", "terms": 2, "best_session": "2026-08-13_claude-code_2b50cb54.md", "best_hits": 2, "hit_terms": ["assertion", "judged"], "flagged": false}
+{"id": "cli-pfleidi:056", "unit": "cli-pfleidi", "terms": 6, "best_session": "2026-07-01_codex_019f1fa3.md", "best_hits": 5, "hit_terms": ["enabled", "optional", "range", "valid", "validation"], "flagged": true}
+{"id": "code-insights:056", "unit": "code-insights", "terms": 7, "best_session": "2026-03-05_claude-code_3cbc097a.md", "best_hits": 4, "hit_terms": ["detect", "kills", "platform", "upgrade"], "flagged": false}
+{"id": "right-agent:061", "unit": "right-agent", "terms": 11, "best_session": "2026-06-01_claude-code_93ac694f.md", "best_hits": 4, "hit_terms": ["assign", "catalog", "route", "routes"], "flagged": false}
+{"id": "cipher-box:054", "unit": "cipher-box", "terms": 5, "best_session": "2026-07-01_claude-code_4ac302c1.md", "best_hits": 3, "hit_terms": ["build", "engine", "integration"], "flagged": true}

@@ -1,0 +1,475 @@
+{
+ "reh-agentmux": {
+  "unit": "reh-agentmux",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {},
+   "sessions": {
+    "claude-code": 3,
+    "codex": 1
+   },
+   "turns": {
+    "claude-code": 36,
+    "codex": 3
+   },
+   "size_kb": {
+    "claude-code": 443,
+    "codex": 80
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 36,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "codex": {
+     "keyword_rows": 3,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": 33.5
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 8,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "cli-peyton": {
+  "unit": "cli-peyton",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "a654b6ca-4957-4d7c-8c99-62db313ff0a0": [
+     "2026-05-04",
+     "2026-05-01"
+    ]
+   },
+   "sessions": {
+    "claude-code": 22,
+    "codex": 8
+   },
+   "turns": {
+    "claude-code": 1057,
+    "codex": 292
+   },
+   "size_kb": {
+    "claude-code": 3621,
+    "codex": 860
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 1057,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "codex": {
+     "keyword_rows": 292,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "cli-pfleidi": {
+  "unit": "cli-pfleidi",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "3cfbe976-55ac-4ab0-b038-b682d58296f3": [
+     "2026-05-16",
+     "2026-05-15"
+    ]
+   },
+   "sessions": {
+    "claude-code": 22,
+    "codex": 8
+   },
+   "turns": {
+    "claude-code": 340,
+    "codex": 182
+   },
+   "size_kb": {
+    "claude-code": 1414,
+    "codex": 649
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 340,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "codex": {
+     "keyword_rows": 182,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "cli-computermo": {
+  "unit": "cli-computermo",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "65bd6f32-b465-4fea-807f-040f6d9ac558": [
+     "2026-06-27",
+     "2026-06-26"
+    ],
+    "9fd039bb-2d3f-426e-8a70-e0601908c2ff": [
+     "2026-04-25",
+     "2026-04-24"
+    ]
+   },
+   "sessions": {
+    "claude-code": 20,
+    "codex": 5,
+    "cursor-cli": 5
+   },
+   "turns": {
+    "claude-code": 210,
+    "codex": 61,
+    "cursor-cli": 27
+   },
+   "size_kb": {
+    "claude-code": 1033,
+    "codex": 238,
+    "cursor-cli": 102
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 210,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "codex": {
+     "keyword_rows": 61,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "cursor-cli": {
+     "keyword_rows": 27,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "right-agent": {
+  "unit": "right-agent",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "6debe979-4a0e-4dea-b6a8-a33b592e64a5": [
+     "2026-06-03",
+     "2026-06-02"
+    ],
+    "e659a68a-12b6-47ad-b132-1a81e8c135d2": [
+     "2026-06-01",
+     "2026-05-31"
+    ]
+   },
+   "sessions": {
+    "claude-code": 25,
+    "codex": 5
+   },
+   "turns": {
+    "claude-code": 374,
+    "codex": 32
+   },
+   "size_kb": {
+    "claude-code": 2157,
+    "codex": 183
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 374,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "codex": {
+     "keyword_rows": 32,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "cipher-box": {
+  "unit": "cipher-box",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {},
+   "sessions": {
+    "claude-code": 30
+   },
+   "turns": {
+    "claude-code": 449
+   },
+   "size_kb": {
+    "claude-code": 2186
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 449,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": 150.4
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "code-insights": {
+  "unit": "code-insights",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {},
+   "sessions": {
+    "claude-code": 30
+   },
+   "turns": {
+    "claude-code": 609
+   },
+   "size_kb": {
+    "claude-code": 2262
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 609,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": 436.3
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "lock-code-manager": {
+  "unit": "lock-code-manager",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "52b41563-f94d-430e-b2f6-e80ddc043843": [
+     "2026-05-22",
+     "2026-05-21"
+    ],
+    "5ab90ce6-ef49-4c24-98f8-4d72d0e776cb": [
+     "2026-08-02",
+     "2026-07-31"
+    ]
+   },
+   "sessions": {
+    "claude-code": 30
+   },
+   "turns": {
+    "claude-code": 1640
+   },
+   "size_kb": {
+    "claude-code": 6381
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 1640,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "dataq": {
+  "unit": "dataq",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "fa8c3e19-3426-481c-a6c9-903fc00c52c8": [
+     "2026-08-11",
+     "2026-08-10"
+    ]
+   },
+   "sessions": {
+    "claude-code": 30
+   },
+   "turns": {
+    "claude-code": 689
+   },
+   "size_kb": {
+    "claude-code": 4103
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 689,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 30,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ },
+ "reh-git-sync": {
+  "unit": "reh-git-sync",
+  "ready": {
+   "ok": true,
+   "problems": [],
+   "date_differs_from_study1_inside_span": {
+    "rollout-2026-04-29T14-15-05-019d6d29-8cf7-7fe3-adc9-8c3e4d9d5603": [
+     "2026-04-11",
+     "2026-04-10"
+    ]
+   },
+   "sessions": {
+    "claude-code": 5,
+    "codex": 5
+   },
+   "turns": {
+    "claude-code": 112,
+    "codex": 220
+   },
+   "size_kb": {
+    "claude-code": 500,
+    "codex": 739
+   },
+   "step0": {
+    "claude-code": {
+     "keyword_rows": 112,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    },
+    "codex": {
+     "keyword_rows": 220,
+     "vector_coverage": 1.0,
+     "models": "ready"
+    }
+   },
+   "build_secs": null
+  },
+  "error": null,
+  "transcripts": {
+   "study1_sandbox": "test",
+   "files": 10,
+   "missing": [],
+   "extra": [],
+   "bytes_differ": [],
+   "mtime_differs": [],
+   "identical": true
+  },
+  "onnx_telemetry_paths": [],
+  "opencode_shim": "/Users/aaashish/Projects/steroidkit/steroid-recall-bench-data/binaries/opencode-2.3.0/opencode"
+ }
+}

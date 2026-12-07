@@ -4,7 +4,7 @@
 # Uses only `herdr agent prompt` (never send-keys), resolves the pane by label inside THIS tab, never answers a blocked dialog.
 set -u
 VOTER="$1"; LABEL="$2"; SET="$3"; GLOB="${4:-*}"
-QV=/Users/aaashish/Projects/steroidkit/steroid_client/.orchestrator/qverify
+QV=${BENCH_QVERIFY_DIR:-$(cd "$(dirname "$0")/.." && pwd)/../steroid-recall-bench-data/qverify}
 test "${HERDR_ENV:-}" = 1 || { echo "not inside Herdr"; exit 1; }
 peer() { herdr pane list --workspace "$HERDR_WORKSPACE_ID" | jq -r --arg l "$1" --arg t "$HERDR_TAB_ID" \
   '[.result.panes[] | select(.tab_id == $t and ((.label // "") | ascii_downcase) == ($l | ascii_downcase))] | if length==1 then .[0].pane_id else empty end'; }

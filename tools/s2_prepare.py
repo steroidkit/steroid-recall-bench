@@ -40,6 +40,8 @@ def compare_with_study1(unit_id: str) -> dict:
         old_root = DATA / "sbx" / phase / unit_id
         if (old_root / "home").exists():
             break
+    else:   # study 1's sandboxes are not on this machine: nothing to compare against (the manifest's sha256s were checked at download)
+        return {"study1_sandbox": None, "files": len(placed_files(new_root / "home")), "identical": None, "skipped": "no study-1 sandboxes here"}
     new, old = placed_files(new_root / "home"), placed_files(old_root / "home")
     # file names embed the sanitised sandbox path for Claude Code / Cursor: compare on the normalised relative path
     key = lambda rel, root: rel.replace(str(root).replace("/", "-"), "<SBX>").replace(str(root).lstrip("/").replace("/", "-"), "<SBX>")

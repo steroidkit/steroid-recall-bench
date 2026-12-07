@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import glob
 import json
+import os
 import sqlite3
 from pathlib import Path
 
@@ -18,10 +19,48 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((ROOT / "configs" / "bench.yaml").read_text())
-DATA = Path(CFG["paths"]["data_root"])
+
+# Environment overrides, so the harness runs on any machine without editing the pinned config (see README "Environment variables").
+# Data paths follow BENCH_DATA_ROOT when it is set (or when the configured path does not exist on this machine).
+ENV_PATHS = {   # env var -> (config section, key, default relative to the data root or None)
+    "BENCH_SWE_CHAT": ("paths", "swe_chat", "swe-chat/202b071f"),
+    "BENCH_MEM0_HARNESS": ("paths", "mem0_harness", "third_party/memory-benchmarks"),
+    "BENCH_OPENCODE": ("paths", "opencode", None),
+    "BENCH_OPENAI_KEY_FILE": ("paths", "openai_key_file", None),
+    "BENCH_HF_TOKEN_FILE": ("paths", "hf_token_file", None),
+    "BENCH_STEROID_BIN": ("study2", "steroid_bin", None),
+    "BENCH_MODEL_PACK": ("study2", "model_pack", None),
+}
+
+
+def _apply_env(cfg: dict) -> Path:
+    data = Path(os.environ.get("BENCH_DATA_ROOT") or cfg["paths"]["data_root"]).expanduser()
+    if "BENCH_DATA_ROOT" not in os.environ and not data.exists():
+        data = ROOT.parent / "steroid-recall-bench-data"   # sibling folder by convention
+    cfg["paths"]["data_root"] = str(data)
+    for var, (sec, key, rel) in ENV_PATHS.items():
+        if os.environ.get(var):
+            cfg[sec][key] = os.path.expanduser(os.environ[var])
+        elif rel and ("BENCH_DATA_ROOT" in os.environ or not Path(cfg[sec][key]).expanduser().exists()):
+            cfg[sec][key] = str(data / rel)
+    if os.environ.get("BENCH_OPENCODE"):
+        cfg["study2"]["opencode"] = cfg["paths"]["opencode"]   # one caller for every phase
+    elif not Path(cfg["study2"]["opencode"]).exists():
+        cfg["study2"]["opencode"] = cfg["paths"]["opencode"]
+    if os.environ.get("BENCH_RERANK"):
+        cfg["study2"]["rerank"] = os.environ["BENCH_RERANK"]
+    if os.environ.get("BENCH_CAP_USD"):
+        cfg["study2"]["hard_cap"] = float(os.environ["BENCH_CAP_USD"])
+    return data
+
+
+DATA = _apply_env(CFG)
 
 
 def openai_key() -> str:
+    """OPENAI_API_KEY if set, else the key file (never printed, never written to results)."""
+    if os.environ.get("OPENAI_API_KEY"):
+        return os.environ["OPENAI_API_KEY"].strip()
     return Path(CFG["paths"]["openai_key_file"]).expanduser().read_text().strip()
 
 

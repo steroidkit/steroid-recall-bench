@@ -1,0 +1,1 @@
+{"phase": "s2test", "units": ["cli-peyton", "cli-pfleidi", "cli-computermo", "right-agent", "cipher-box", "code-insights", "lock-code-manager", "dataq"], "n_questions": 100, "runs": 3, "manifest_hash": "612a0beac3d162e544cdebb81375a9edb93a59fa1414983c0e1c37cc721523c8"}

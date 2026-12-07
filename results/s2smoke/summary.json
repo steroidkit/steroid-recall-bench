@@ -1,0 +1,34 @@
+{
+ "summary": {
+  "steroid": {
+   "acc": {
+    "overall": 1.0,
+    "n": 2,
+    "by_class": {
+     "fact": {
+      "acc": 1.0,
+      "n": 1
+     },
+     "unanswerable": {
+      "acc": 1.0,
+      "n": 1
+     }
+    }
+   },
+   "fails": 0,
+   "n": 2,
+   "secs_p50": 9.2,
+   "secs_p95": 13.249999999999998,
+   "usd_mean": 0.122555,
+   "tok_in_mean": 48241.0,
+   "calls_mean": 1.0,
+   "judge_usd_mean": 0.0059365
+  }
+ },
+ "projection": {
+  "steroid": 115.64235000000002,
+  "mem0_questions": 0,
+  "mem0_ingest": 0.0
+ },
+ "per_add_usd": 0.0
+}

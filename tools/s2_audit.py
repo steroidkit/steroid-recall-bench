@@ -9,17 +9,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 from collections import Counter
 from pathlib import Path
 
-from harness.common import ROOT
-from harness.s2_judge import OUT as SAME_BATCH, answer_rows
+from harness.common import DATA, ROOT
+from harness.s2_judge import OUT as SAME_BATCH, PHASE, answer_rows
 
-QV = Path("/Users/aaashish/Projects/steroidkit/steroid_client/.orchestrator/qverify/judge")
-IN = QV / "in_audit2"
+QV = Path(os.environ.get("BENCH_QVERIFY_DIR") or (DATA / "qverify")) / "judge"
+TAG = "audit2" if PHASE == "s2test" else f"audit-{PHASE}"   # chunk folder in_<TAG>/, panel outputs out_<TAG>-<model>/
+IN = QV / f"in_{TAG}"
 PANEL = ("gpt-6.1-sol", "gemini-4-argon", "kimi-k3")
-KEYMAP = ROOT / "results" / "s2test" / "audit_keymap.json"
+KEYMAP = ROOT / "results" / PHASE / "audit_keymap.json"
 SEED = "study2-audit-20261207"
 CHUNK = 80
 
@@ -59,7 +61,7 @@ def collect() -> dict:
     keymap = json.loads(KEYMAP.read_text())
     votes: dict[str, list[str]] = {k: [] for k in keymap}
     for m in PANEL:
-        for f in sorted((QV / f"out_audit2-{m}").glob("*.jsonl")):
+        for f in sorted((QV / f"out_{TAG}-{m}").glob("*.jsonl")):
             for line in f.read_text().splitlines():
                 try:
                     o = json.loads(line.strip())
@@ -76,7 +78,7 @@ def collect() -> dict:
            "judge_pass_rate": sum(keymap[k]["judge"] == "PASS" for k in graded) / max(1, len(graded)),
            "panel_pass_rate": sum(graded[k] == "PASS" for k in graded) / max(1, len(graded)),
            "votes_per_item": Counter(len(v) for v in votes.values()), "disagreements": dis}
-    (ROOT / "results" / "s2test" / "audit.json").write_text(json.dumps(res, indent=1))
+    (ROOT / "results" / PHASE / "audit.json").write_text(json.dumps(res, indent=1))
     print(json.dumps({k: v for k, v in res.items() if k != "disagreements"}, default=str), "| disagreements:", len(dis))
     return res
 

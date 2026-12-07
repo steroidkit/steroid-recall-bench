@@ -1,5 +1,6 @@
 """Study 2 (Steroid 0.4.4): sandbox/binary routing, env, readiness gate, Step-0 diagnostics, infra detection, separate spend cap."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -8,7 +9,7 @@ from harness import common, steroid_run
 
 def test_study2_phases_use_their_own_sandbox_and_the_044_binary():
     c = steroid_run.ctx_for("dataq", "s2dev")
-    assert c["s2"] and c["root"].parent.name == "s2" and c["bin"].name == "steroid-macos-arm64"
+    assert c["s2"] and c["root"].parent.name == "s2" and c["bin"] == Path(common.CFG["study2"]["steroid_bin"])   # the build under test
     assert steroid_run.ctx_for("dataq", "s2neg")["root"] == c["root"]          # one sandbox per unit for all study-2 phases
     old = steroid_run.ctx_for("dataq", "test")
     assert not old["s2"] and old["root"].parent.name == "test" and "0.4.2" in str(old["bin"])
@@ -16,8 +17,8 @@ def test_study2_phases_use_their_own_sandbox_and_the_044_binary():
 
 def test_study2_env_pins_pack_rerank_daemon_marker_and_onnx_telemetry_off():
     e = steroid_run.env_for(steroid_run.ctx_for("dataq", "s2dev"))
-    assert e["STEROID_MODEL_PACK"].endswith("/pack") and e["STEROID_MODEL_PACK_AUTO"] == "0"
-    assert e["STEROID_STEP0_RERANK"] == "on" and e["STEROID_DAEMON_PROCESS"] == "1" and e["ORT_DISABLE_TELEMETRY"] == "1"
+    assert e["STEROID_MODEL_PACK"] == common.CFG["study2"]["model_pack"] and e["STEROID_MODEL_PACK_AUTO"] == "0"
+    assert e["STEROID_STEP0_RERANK"] == common.CFG["study2"]["rerank"] and e["STEROID_DAEMON_PROCESS"] == "1" and e["ORT_DISABLE_TELEMETRY"] == "1"
     assert e["STEROID_TELEMETRY_DISABLED"] == "1" and e["STEROID_DISABLE_AUTOUPDATE"] == "1" and e["TZ"] == "UTC"
     assert "STEROID_MODEL_PACK" not in steroid_run.env_for(steroid_run.ctx_for("dataq", "test"))
 
@@ -109,3 +110,29 @@ def test_same_batch_items_interleave_arms_skip_failed_and_rule_judge_dates(tmp_p
     out = tmp_path / "j.jsonl"
     assert J.rule_judge(items, out) == 3 and J.rule_judge(items, out) == 0          # resumable
     assert all(json.loads(l)["verdict"] == "PASS" for l in out.open())
+
+
+def test_study1_reference_falls_back_to_the_committed_file(monkeypatch, tmp_path):
+    monkeypatch.setattr(steroid_run, "DATA", tmp_path)            # no study-1 sandboxes on this machine
+    ref = steroid_run.study1_index("dataq")
+    assert sum(len(v) for v in ref.values()) == 30 and all(isinstance(t, tuple) for d in ref.values() for t in d.values())
+
+
+def test_env_overrides_paths_key_and_cap(monkeypatch, tmp_path):
+    import importlib
+    from harness import common
+    monkeypatch.setenv("BENCH_DATA_ROOT", str(tmp_path))
+    monkeypatch.setenv("BENCH_STEROID_BIN", "/opt/steroid/bin/steroid")
+    monkeypatch.setenv("BENCH_MODEL_PACK", "~/.steroid/models/1")
+    monkeypatch.setenv("BENCH_CAP_USD", "40")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
+    c = importlib.reload(common)
+    try:
+        assert c.DATA == tmp_path and c.CFG["study2"]["steroid_bin"] == "/opt/steroid/bin/steroid"
+        assert c.CFG["study2"]["model_pack"].endswith("/.steroid/models/1") and not c.CFG["study2"]["model_pack"].startswith("~")
+        assert c.CFG["study2"]["hard_cap"] == 40.0 and c.openai_key() == "test-key-not-real"
+        assert c.CFG["paths"]["swe_chat"] == str(tmp_path / "swe-chat/202b071f")   # configured path absent -> under the data root
+    finally:
+        for v in ("BENCH_DATA_ROOT", "BENCH_STEROID_BIN", "BENCH_MODEL_PACK", "BENCH_CAP_USD", "OPENAI_API_KEY"):
+            monkeypatch.delenv(v)
+        importlib.reload(common)

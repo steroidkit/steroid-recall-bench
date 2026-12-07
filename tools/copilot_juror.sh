@@ -4,7 +4,7 @@
 #   tools/copilot_juror.sh <model> <batch-name> [unit-folder-for-stage-B]
 set -u
 MODEL="$1"; BATCH="$2"; UNIT="${3:-}"
-QV=/Users/aaashish/Projects/steroidkit/steroid_client/.orchestrator/qverify
+QV=${BENCH_QVERIFY_DIR:-$(cd "$(dirname "$0")/.." && pwd)/../steroid-recall-bench-data/qverify}
 VOTER="$( [ -n "$UNIT" ] && echo B || echo A )-copilot-${MODEL}"
 OUT="$QV/answers/$VOTER/${BATCH#A-}.jsonl"
 mkdir -p "$QV/answers/$VOTER" "$QV/logs"

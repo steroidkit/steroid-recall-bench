@@ -3,7 +3,7 @@
 #   tools/copilot_judge.sh <model> <chunk-file-path> <tag>
 set -u
 MODEL="$1"; CHUNK="$2"; TAG="$3"
-QV=/Users/aaashish/Projects/steroidkit/steroid_client/.orchestrator/qverify
+QV=${BENCH_QVERIFY_DIR:-$(cd "$(dirname "$0")/.." && pwd)/../steroid-recall-bench-data/qverify}
 NAME=$(basename "$CHUNK"); OUTD="$QV/judge/out_$TAG"; OUT="$OUTD/$NAME"; mkdir -p "$OUTD" "$QV/logs"
 [ -s "$OUT" ] && { echo "skip $TAG $NAME"; exit 0; }
 WORK=$(mktemp -d /tmp/qv-judge.XXXXXX); cp "$CHUNK" "$WORK/items.jsonl"; cp "$QV/judge/RULES.md" "$WORK/RULES.md"

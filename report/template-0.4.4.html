@@ -60,6 +60,7 @@ svg { display: block; width: 100%; height: auto; overflow: visible; }
 svg text { fill: var(--text-secondary); font-size: 12px; }
 svg .tick { fill: var(--text-muted); font-variant-numeric: tabular-nums; }
 svg .val { fill: var(--text-primary); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg .val { paint-order: stroke; stroke: var(--surface-1); stroke-width: 4px; stroke-linejoin: round; }
 svg .lbl { fill: var(--text-primary); font-size: 13px; }
 svg .grid { stroke: var(--grid); stroke-width: 1; }
 svg .base { stroke: var(--axis); stroke-width: 1; }
@@ -179,7 +180,7 @@ footer { color: var(--text-muted); font-size: 12.5px; margin-top: 28px; }
   <div class="two">
     <section class="card" aria-labelledby="c7t">
       <h2 id="c7t">Speed and cost</h2>
-      <p class="sub">Per question, answer side only, gpt-4o list prices. Mem0's cost also includes building its memory once.</p>
+      <p class="sub">Per question, answer side only, gpt-4o list prices. Building Mem0's memory is a one-off cost, shown in its own row and not included in the per-question cost.</p>
       <div id="tbl7"></div>
     </section>
     <section class="card" aria-labelledby="c8t">

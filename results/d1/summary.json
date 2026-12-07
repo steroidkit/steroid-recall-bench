@@ -1,0 +1,82 @@
+{
+ "summary": {
+  "steroid": {
+   "acc": {
+    "overall": 0.36666666666666664,
+    "n": 30,
+    "by_class": {
+     "decision": {
+      "acc": 0.2,
+      "n": 5
+     },
+     "fact": {
+      "acc": 0.25,
+      "n": 8
+     },
+     "temporal": {
+      "acc": 0.3333333333333333,
+      "n": 3
+     },
+     "tool-input": {
+      "acc": 0.2222222222222222,
+      "n": 9
+     },
+     "unanswerable": {
+      "acc": 1.0,
+      "n": 5
+     }
+    }
+   },
+   "fails": 0,
+   "n": 30,
+   "secs_p50": 2.05,
+   "secs_p95": 6.729999999999999,
+   "usd_mean": 0.039507,
+   "tok_in_mean": 10868.466666666667,
+   "calls_mean": 2.466666666666667,
+   "judge_usd_mean": 0.0055871666666666665
+  },
+  "mem0": {
+   "acc": {
+    "overall": 0.43333333333333335,
+    "n": 30,
+    "by_class": {
+     "decision": {
+      "acc": 0.8,
+      "n": 5
+     },
+     "fact": {
+      "acc": 0.375,
+      "n": 8
+     },
+     "temporal": {
+      "acc": 0.3333333333333333,
+      "n": 3
+     },
+     "tool-input": {
+      "acc": 0.2222222222222222,
+      "n": 9
+     },
+     "unanswerable": {
+      "acc": 0.6,
+      "n": 5
+     }
+    }
+   },
+   "fails": 0,
+   "n": 30,
+   "secs_p50": 4.0,
+   "secs_p95": 8.349999999999998,
+   "usd_mean": 0.06239976666666667,
+   "tok_in_mean": 23149.1,
+   "calls_mean": 2.0,
+   "judge_usd_mean": 0.011171066666666667
+  }
+ },
+ "projection": {
+  "steroid": 40.58475,
+  "mem0_questions": 66.21375,
+  "mem0_ingest": 12.391140759493618
+ },
+ "per_add_usd": 0.0023256645569620154
+}
