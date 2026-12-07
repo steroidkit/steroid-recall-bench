@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steroid 0.4.4 vs Mem0 OSS: recall on real coding-agent sessions</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface-1: #fcfcfb;
+  --text-primary: #0b0b0b; --text-secondary: #52514e; --text-muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --border: rgba(11,11,11,0.10);
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a;
+  --wash: rgba(11,11,11,0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface-1: #1a1a19;
+    --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --wash: rgba(255,255,255,0.05);
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0d0d0d; --surface-1: #1a1a19;
+  --text-primary: #f0efec; --text-secondary: #c3c2b7; --text-muted: #898781;
+  --grid: #2c2c2a; --axis: #383835; --border: rgba(255,255,255,0.10);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --wash: rgba(255,255,255,0.05);
+}
+* { box-sizing: border-box; }
+html { background: #f9f9f7; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #0d0d0d; } }
+html[data-theme="dark"] { background: #0d0d0d; }
+html, body { margin: 0; }
+.viz-root { background: var(--page); color: var(--text-primary); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+header.top { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; font-weight: 650; }
+h2 { font-size: 18px; margin: 0 0 2px; font-weight: 620; }
+.sub { color: var(--text-secondary); margin: 0; }
+.muted { color: var(--text-muted); }
+.theme-btn { background: var(--surface-1); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.verdict { margin: 22px 0 10px; padding: 18px 20px; background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; }
+.verdict .tag { display: inline-block; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+.verdict p { margin: 4px 0 0; }
+.verdict .lead { font-size: 18px; font-weight: 600; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 8px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.tile .value { font-size: 30px; font-weight: 620; line-height: 1.15; margin-top: 4px; }
+.tile .note { color: var(--text-muted); font-size: 12.5px; margin-top: 2px; }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px 14px; margin: 18px 0; }
+.card .head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-secondary); font-size: 13px; margin: 6px 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font-size: 12px; }
+svg .tick { fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+svg .val { fill: var(--text-primary); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg .lbl { fill: var(--text-primary); font-size: 13px; }
+svg .grid { stroke: var(--grid); stroke-width: 1; }
+svg .base { stroke: var(--axis); stroke-width: 1; }
+svg .mark { cursor: default; outline: none; }
+svg .mark:hover .paint, svg .mark:focus .paint { filter: brightness(1.12); }
+svg .mark:focus-visible .hit { stroke: var(--text-primary); stroke-width: 1.5; }
+details.tbl { margin-top: 10px; border-top: 1px solid var(--grid); padding-top: 8px; }
+details.tbl summary { cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+th { color: var(--text-secondary); font-weight: 560; }
+.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px; }
+.two .card { margin: 0; }
+.meter { position: relative; height: 8px; border-radius: 999px; background: var(--grid); overflow: hidden; margin-top: 10px; }
+.meter > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--series-1); }
+ul.plain { margin: 6px 0 0; padding-left: 18px; }
+ul.plain li { margin: 4px 0; }
+code { font-size: 12.5px; background: var(--wash); padding: 1px 5px; border-radius: 4px; }
+a { color: inherit; }
+.tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.12); min-width: 140px; opacity: 0; transition: opacity .08s; }
+.tip .t { color: var(--text-secondary); font-size: 12px; margin-bottom: 4px; }
+.tip .row { display: flex; align-items: center; gap: 8px; }
+.tip .row b { font-variant-numeric: tabular-nums; }
+.tip .row .k { width: 12px; height: 2px; border-radius: 1px; flex: none; }
+.tip .row .n { color: var(--text-secondary); }
+footer { color: var(--text-muted); font-size: 12.5px; margin-top: 28px; }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Steroid 0.4.4 vs Mem0 open source: recall on real coding-agent sessions</h1>
+      <p class="sub" id="subtitle"></p>
+    </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </header>
+
+  <section class="verdict" aria-label="Result">
+    <span class="tag">Pre-registered result</span>
+    <p class="lead" id="verdictLead"></p>
+    <p class="sub" id="verdictSub"></p>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+  <section class="card" aria-labelledby="c1t">
+    <div class="head"><div><h2 id="c1t">Answer accuracy, all 300 test questions</h2>
+      <p class="sub">Share of questions answered correctly, averaged over 3 runs per question. Whiskers are 95% confidence intervals. Steroid 0.4.2 is the previous release, on the same questions.</p></div></div>
+    <div class="legend" id="leg1"></div>
+    <div id="chart1"></div>
+    <details class="tbl"><summary>Table view</summary><div id="tbl1"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="c2t">
+    <div class="head"><div><h2 id="c2t">Accuracy by type of question</h2>
+      <p class="sub">"Not discussed" questions ask about something that never came up; the right answer is to say so.</p></div></div>
+    <div class="legend" id="leg2"></div>
+    <div id="chart2"></div>
+    <details class="tbl"><summary>Table view</summary><div id="tbl2"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="c3t">
+    <div class="head"><div><h2 id="c3t">Steroid 0.4.4 minus Mem0, in percentage points</h2>
+      <p class="sub">Paired by question. Right of zero means Steroid 0.4.4 was more accurate. Lines are 95% confidence intervals.</p></div></div>
+    <div id="chart3"></div>
+    <details class="tbl"><summary>Table view</summary><div id="tbl3"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="c3bt">
+    <div class="head"><div><h2 id="c3bt">Steroid 0.4.4 minus Steroid 0.4.2, in percentage points</h2>
+      <p class="sub">The same 300 questions, before and after the new selection step. Right of zero means 0.4.4 was more accurate.</p></div></div>
+    <div id="chart3b"></div>
+    <details class="tbl"><summary>Table view</summary><div id="tbl3b"></div></details>
+  </section>
+
+  <div class="two">
+    <section class="card" aria-labelledby="c4t">
+      <div class="head"><div><h2 id="c4t">Why 0.4.4 gained: it now finds the session</h2>
+        <p class="sub">Answerable questions only (260 questions, 780 runs per system).</p></div></div>
+      <div class="legend" id="leg4"></div>
+      <div id="chart4"></div>
+      <details class="tbl"><summary>Table view</summary><div id="tbl4"></div></details>
+    </section>
+    <section class="card" aria-labelledby="c5t">
+      <h2 id="c5t">The session that held the answer</h2>
+      <p class="sub">0.4.4 picks the past turns to read with keyword search, on-device embeddings and a reranker, with no LLM call. 0.4.2 asked an LLM to pick from session titles.</p>
+      <div class="tile" style="margin-top:14px">
+        <div class="label">Steroid 0.4.4 picked the right session</div>
+        <div class="value" id="pickVal"></div>
+        <div class="note" id="pickNote"></div>
+        <div class="meter" role="img" id="pickMeter"><i id="pickFill"></i></div>
+      </div>
+      <p class="sub" style="margin-top:12px">When it answered, 0.4.4 was right <b id="cwaS"></b> of the time (Mem0 <b id="cwaM"></b>, 0.4.2 <b id="cwaO"></b>).</p>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="c5bt">
+    <div class="head"><div><h2 id="c5bt">The weak spot: saying "not found"</h2>
+      <p class="sub" id="floorSub"></p></div></div>
+    <div class="legend" id="leg5b"></div>
+    <div id="chart5b"></div>
+    <details class="tbl"><summary>Table view</summary><div id="tbl5b"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="c6t">
+    <div class="head"><div><h2 id="c6t">Accuracy by developer history</h2>
+      <p class="sub" id="unitSub">Each row is one developer's sessions on one project (30 sessions each).</p></div></div>
+    <div class="legend" id="leg6"></div>
+    <div id="chart6"></div>
+    <details class="tbl"><summary>Table view</summary><div id="tbl6"></div></details>
+  </section>
+
+  <div class="two">
+    <section class="card" aria-labelledby="c7t">
+      <h2 id="c7t">Speed and cost</h2>
+      <p class="sub">Per question, answer side only, gpt-4o list prices. Mem0's cost also includes building its memory once.</p>
+      <div id="tbl7"></div>
+    </section>
+    <section class="card" aria-labelledby="c8t">
+      <h2 id="c8t">Can the judge be trusted?</h2>
+      <p class="sub">A blind 20% sample of judged 0.4.4 answers was re-graded by a panel of three other model families (GPT, Gemini, Kimi). Study 1's audit is shown for comparison.</p>
+      <div id="tbl8"></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="c9t">
+    <h2 id="c9t">How it was run</h2>
+    <ul class="plain" id="how"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="c10t">
+    <h2 id="c10t">Study cost</h2>
+    <p class="sub" id="costSub"></p>
+    <div id="tbl10"></div>
+  </section>
+
+  <section class="card" aria-labelledby="c11t">
+    <h2 id="c11t">Limitations</h2>
+    <ul class="plain">
+      <li>The 300 questions are reused from study 1. The evaluator had seen them (for aggregate failure diagnosis only); Steroid's team never did. Steroid 0.4.4's selection step was designed and tuned on other, non-test questions from the same eight projects.</li>
+      <li>Mem0's and Steroid 0.4.2's answers were produced in study 1 (2026-12-03, same versions and memory store) and re-judged here together with 0.4.4's.</li>
+      <li>0.4.4 has no score cut-off for "nothing relevant found": questions with no answer rely on the answer model declining. That is the weak spot above.</li>
+      <li>Coding-agent sessions only: 8 developers, 30 sessions each, mostly Claude Code (209 of 240 sessions). Small histories compared with a long-time user. One machine (Apple M4 Max), reranker forced on.</li>
+      <li>Steroid ran with gpt-4o as the agent model (through OpenCode). No claim is made for other agent models.</li>
+      <li>Questions were written with AI assistance and verified by AI models, not by people. Mem0's hosted platform was not tested.</li>
+    </ul>
+  </section>
+
+  <footer>Repository: <code>steroidkit/steroid-recall-bench</code>. Pre-registration <code>PREREGISTRATION-2.md</code> (commit 1ed4fb7), freeze <code>FREEZE-2.md</code> (commit 7110a3c), deviations <code>DEVIATIONS-2.md</code> (S2-D1 to S2-D3, harness only), full write-up <code>results/0.4.4/RESULTS.md</code>. Study 1 (0.4.2): <code>results/0.4.2/</code>.</footer>
+</div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const NS = "http://www.w3.org/2000/svg";
+  // colour follows the system across both result pages: 0.4.2 blue and Mem0 orange as in study 1; 0.4.4 the third slot
+  const S = [{ key: "s044", name: "Steroid 0.4.4", v: "--series-3" }, { key: "mem0", name: "Mem0 OSS", v: "--series-2" }, { key: "s042", name: "Steroid 0.4.2", v: "--series-1" }];
+  const pct = (x, d = 1) => (x * 100).toFixed(d) + "%";
+  const pts = x => { const r = Math.round(x * 1000) / 10; return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1); };
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const txt = (parent, x, y, s, cls, anchor = "start", extra = {}) => { const t = el("text", { x, y, class: cls, "text-anchor": anchor, "dominant-baseline": "middle", ...extra }, parent); t.textContent = s; return t; };
+  const h = (tag, props = {}, parent) => { const e = document.createElement(tag); Object.assign(e, props); if (parent) parent.appendChild(e); return e; };
+
+  // ---------- theme toggle ----------
+  const root = document.documentElement;
+  const btn = document.getElementById("themeBtn");
+  const cur = () => root.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const label = () => { btn.textContent = cur() === "dark" ? "Light theme" : "Dark theme"; };
+  btn.addEventListener("click", () => { root.dataset.theme = cur() === "dark" ? "light" : "dark"; label(); });
+  label();
+
+  // ---------- tooltip (values lead, labels follow; textContent only) ----------
+  const tip = document.getElementById("tip");
+  function showTip(evt, title, rows) {
+    tip.replaceChildren();
+    h("div", { className: "t", textContent: title }, tip);
+    rows.forEach(r => {
+      const row = h("div", { className: "row" }, tip);
+      const k = h("span", { className: "k" }, row); k.style.background = r.color || "transparent";
+      h("b", { textContent: r.value }, row);
+      h("span", { className: "n", textContent: r.name }, row);
+    });
+    let x, y;
+    if (evt && evt.clientX !== undefined && evt.type !== "focus") { x = evt.clientX; y = evt.clientY; }
+    else { const b = evt.target.getBoundingClientRect(); x = b.right; y = b.top + b.height / 2; }
+    tip.style.opacity = "1";
+    const w = tip.offsetWidth, hh = tip.offsetHeight;
+    tip.style.left = Math.min(window.innerWidth - w - 8, x + 14) + "px";
+    tip.style.top = Math.max(8, Math.min(window.innerHeight - hh - 8, y - hh / 2)) + "px";
+  }
+  const hideTip = () => { tip.style.opacity = "0"; };
+  function bindTip(g, title, rows, aria) {
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "img"); g.setAttribute("aria-label", aria);
+    const on = e => showTip(e, title, rows());
+    g.addEventListener("pointermove", on); g.addEventListener("focus", on);
+    g.addEventListener("pointerleave", hideTip); g.addEventListener("blur", hideTip);
+  }
+  const color = v => getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(v).trim();
+
+  function barPath(x0, x1, y, hgt) {
+    const w = Math.max(0, x1 - x0), r = Math.min(4, w, hgt / 2);
+    return `M${x0},${y}H${x0 + w - r}Q${x0 + w},${y} ${x0 + w},${y + r}V${y + hgt - r}Q${x0 + w},${y + hgt} ${x0 + w - r},${y + hgt}H${x0}Z`;
+  }
+  function legend(id) {
+    const L = document.getElementById(id);
+    S.forEach(s => { const sp = h("span", {}, L); const k = h("i", { className: "key" }, sp); k.style.background = `var(${s.v})`; sp.appendChild(document.createTextNode(s.name)); });
+  }
+  function table(id, head, rows, numCols) {
+    const t = h("table", {}, document.getElementById(id));
+    const tr = h("tr", {}, h("thead", {}, t));
+    head.forEach((c, i) => h("th", { textContent: c, className: numCols.includes(i) ? "num" : "" }, tr));
+    const tb = h("tbody", {}, t);
+    rows.forEach(r => { const row = h("tr", {}, tb); r.forEach((c, i) => h("td", { textContent: c, className: numCols.includes(i) ? "num" : "" }, row)); });
+  }
+
+  // ---------- grouped horizontal bars (0-100%), one bar per system, optional CI whiskers and reference line ----------
+  const boxW = id => Math.max(340, Math.floor(document.getElementById(id).getBoundingClientRect().width));
+  function groupedBars(id, rows, opts = {}) {
+    const NSER = S.length, W = boxW(id), LW = Math.min(opts.labelW || 170, Math.floor(W * 0.36)), RW = 64, BH = 14, GAP = 2, GROUP = opts.groupGap || 16, TOP = 6, AX = 26;
+    const GH = NSER * BH + (NSER - 1) * GAP;
+    const plotW = W - LW - RW, H = TOP + rows.length * GH + (rows.length - 1) * GROUP + AX;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": opts.aria || "" }, document.getElementById(id));
+    const x = v => LW + v * plotW;
+    const plotBottom = H - AX;
+    [0, .25, .5, .75, 1].forEach(t => { el("line", { x1: x(t), x2: x(t), y1: TOP - 4, y2: plotBottom + 2, class: t === 0 ? "base" : "grid" }, svg); txt(svg, x(t), plotBottom + 14, (t * 100) + "%", "tick", "middle"); });
+    if (opts.ref !== undefined) {
+      el("line", { x1: x(opts.ref), x2: x(opts.ref), y1: TOP - 6, y2: plotBottom + 2, stroke: "var(--text-primary)", "stroke-width": 1.5, "stroke-dasharray": "4 3" }, svg);
+      txt(svg, x(opts.ref) - 4, plotBottom + 14, opts.refLabel || "", "val", "end");
+    }
+    rows.forEach((r, i) => {
+      const y0 = TOP + i * (GH + GROUP);
+      txt(svg, LW - 12, y0 + GH / 2, r.label, "lbl", "end");
+      S.forEach((s, j) => {
+        const v = r[s.key], y = y0 + j * (BH + GAP);
+        const g = el("g", { class: "mark" }, svg);
+        el("rect", { x: LW, y: y - 1, width: plotW + RW, height: BH + 2, fill: "transparent", class: "hit" }, g);
+        el("path", { d: barPath(x(0), x(v), y, BH), fill: `var(${s.v})`, class: "paint" }, g);
+        let tipEnd = x(v);
+        if (r.ci && r.ci[s.key]) {
+          const [lo, hi] = r.ci[s.key], cy = y + BH / 2;
+          el("line", { x1: x(lo), x2: x(hi), y1: cy, y2: cy, stroke: "var(--text-primary)", "stroke-width": 1.5, opacity: .7 }, g);
+          [lo, hi].forEach(c => el("line", { x1: x(c), x2: x(c), y1: cy - 4, y2: cy + 4, stroke: "var(--text-primary)", "stroke-width": 1.5, opacity: .7 }, g));
+          tipEnd = Math.max(tipEnd, x(hi));
+        }
+        if (opts.values !== false) txt(svg, tipEnd + 6, y + BH / 2, pct(v), "val");
+        bindTip(g, r.label, () => [{ value: pct(v), name: s.name + (r.ci ? `  (95% CI ${pct(r.ci[s.key][0])}–${pct(r.ci[s.key][1])})` : ""), color: color(s.v) }],
+          `${r.label}, ${s.name}: ${pct(v)}`);
+      });
+    });
+  }
+
+  // ---------- forest plot of paired differences ----------
+  function forest(id, rows, o) {
+    const W = boxW(id), LW = Math.min(190, Math.floor(W * 0.28)), RW = W < 600 ? 84 : 150, RH = 34, TOP = 8, AX = 44, lo = o.lo, hi = o.hi;
+    const plotW = W - LW - RW, H = TOP + rows.length * RH + AX;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "group", "aria-label": o.aria }, document.getElementById(id));
+    const x = v => LW + (v - lo) / (hi - lo) * plotW, bottom = H - AX;
+    o.ticks.forEach(t => { el("line", { x1: x(t), x2: x(t), y1: TOP - 4, y2: bottom, class: t === 0 ? "base" : "grid" }, svg); txt(svg, x(t), bottom + 14, (t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(Math.round(t * 100)), "tick", "middle"); });
+    const narrow = W < 600;
+    txt(svg, x(0) - 8, bottom + 32, narrow ? `← ${o.left}` : `← ${o.left} more accurate`, "tick", "end");
+    txt(svg, x(0) + 8, bottom + 32, narrow ? `${o.right} →` : `${o.right} more accurate →`, "tick", "start");
+    rows.forEach((r, i) => {
+      const cy = TOP + i * RH + RH / 2, ink = r.overall ? "var(--text-primary)" : "var(--text-secondary)";
+      if (r.overall) el("line", { x1: 0, x2: W, y1: cy + RH / 2, y2: cy + RH / 2, class: "grid" }, svg);
+      txt(svg, LW - 12, cy, r.label, "lbl", "end", r.overall ? { "font-weight": 650 } : {});
+      const g = el("g", { class: "mark" }, svg);
+      el("rect", { x: LW, y: cy - RH / 2 + 2, width: plotW, height: RH - 4, fill: "transparent", class: "hit" }, g);
+      el("line", { x1: x(r.ci[0]), x2: x(r.ci[1]), y1: cy, y2: cy, stroke: ink, "stroke-width": 2, "stroke-linecap": "round" }, g);
+      el("circle", { cx: x(r.diff), cy, r: r.overall ? 6 : 5, fill: ink, stroke: "var(--surface-1)", "stroke-width": 2, class: "paint" }, g);
+      txt(svg, LW + plotW + 12, cy, narrow ? `${pts(r.diff)} pts` : `${pts(r.diff)} pts  [${pts(r.ci[0])}, ${pts(r.ci[1])}]`, "val");
+      bindTip(g, r.label + ` (n=${r.n})`, () => [
+        { value: pts(r.diff) + " pts", name: o.name },
+        { value: `${pts(r.ci[0])} to ${pts(r.ci[1])}`, name: "95% confidence interval" }],
+        `${r.label}: ${pts(r.diff)} points, 95% CI ${pts(r.ci[0])} to ${pts(r.ci[1])}`);
+    });
+  }
+
+  // ---------- fill page ----------
+  const A = D.arms, P = D.paired, P2 = D.paired_042, W = D.why, O = D.ops, U = D.unanswerable;
+  document.getElementById("subtitle").textContent =
+    `${D.n_questions} questions about 8 real developers' past coding sessions (SWE-chat, ${D.corpus.sessions} sessions), each asked ${D.runs} times. Same answer model and judge for every system: gpt-4o.`;
+  document.getElementById("verdictLead").textContent =
+    `Steroid 0.4.4 answered more questions correctly than Mem0: ${pct(A.s044.acc)} vs ${pct(A.mem0.acc)}. But on questions with no answer it said "not found" only ${pct(U.s044)} of the time, below the 90% bar set in advance.`;
+  document.getElementById("verdictSub").textContent =
+    `Paired difference ${pts(P.diff)} points (95% CI ${pts(P.ci_lo)} to ${pts(P.ci_hi)}). The rule fixed before the run calls this "${D.decision}". Against the previous release, 0.4.2, on the same questions: ${pts(P2.diff)} points (95% CI ${pts(P2.ci_lo)} to ${pts(P2.ci_hi)}).`;
+
+  const K = document.getElementById("kpis");
+  const tile = (lab, val, note, sv) => { const t = h("div", { className: "tile" }, K); const l = h("div", { className: "label" }, t); if (sv) { const k = h("i", { className: "key" }, l); k.style.background = `var(${sv})`; } l.appendChild(document.createTextNode(lab)); h("div", { className: "value", textContent: val }, t); h("div", { className: "note", textContent: note }, t); };
+  tile("Steroid 0.4.4 accuracy", pct(A.s044.acc), `95% CI ${pct(A.s044.ci[0])}–${pct(A.s044.ci[1])}`, "--series-3");
+  tile("Mem0 OSS accuracy", pct(A.mem0.acc), `95% CI ${pct(A.mem0.ci[0])}–${pct(A.mem0.ci[1])}`, "--series-2");
+  tile("Difference (0.4.4 − Mem0)", pts(P.diff) + " pts", `95% CI ${pts(P.ci_lo)} to ${pts(P.ci_hi)}`);
+  tile("“Not discussed” answered correctly", pct(U.s044), `0.4.4; Mem0 ${pct(U.mem0)}, 0.4.2 ${pct(U.s042)}; bar 90%`, "--series-3");
+
+  ["leg1", "leg2", "leg4", "leg5b", "leg6"].forEach(legend);
+  const units = D.by_unit.slice().sort((a, b) => b.s044 - a.s044);
+  const uname = u => ({ "cli-peyton": "entireio/cli (dev A)", "cli-pfleidi": "entireio/cli (dev B)", "cli-computermo": "entireio/cli (dev C)", "right-agent": "right-agent", "cipher-box": "cipher-box", "code-insights": "code-insights", "lock-code-manager": "lock_code_manager", "dataq": "DataQ" }[u] || u);
+  const fr = [{ label: "All questions", n: P.n, diff: P.diff, ci: [P.ci_lo, P.ci_hi], overall: true }].concat(D.by_class.map(c => ({ label: c.label, n: c.n, diff: c.diff, ci: c.ci })));
+  const fr2 = [{ label: "All questions", n: P2.n, diff: P2.diff, ci: [P2.ci_lo, P2.ci_hi], overall: true }].concat(D.by_class.map(c => ({ label: c.label, n: c.n, diff: c.diff_042, ci: c.ci_042 })));
+  const why = [
+    { label: "Gave an answer", s044: W.s044.answered, mem0: W.mem0.answered, s042: W.s042.answered },
+    { label: "Right when it answered", s044: W.s044.correct_when_answered, mem0: W.mem0.correct_when_answered, s042: W.s042.correct_when_answered },
+    { label: "Right overall", s044: W.s044.correct_overall, mem0: W.mem0.correct_overall, s042: W.s042.correct_overall }];
+  const led = units.filter(u => u.s044 > u.mem0).length;
+  document.getElementById("unitSub").textContent = `Each row is one developer's sessions on one project (30 sessions each). Steroid 0.4.4 led Mem0 in ${led} of ${units.length}.`;
+  document.getElementById("floorSub").textContent =
+    `${D.by_class.find(c => c.key === "unanswerable").n} questions about things never discussed in that history, 3 runs each. Saying so is the correct answer. The dashed line is the 90% bar fixed before the run.`;
+  function drawCharts() {
+    ["chart1", "chart2", "chart3", "chart3b", "chart4", "chart5b", "chart6"].forEach(i => document.getElementById(i).replaceChildren());
+    groupedBars("chart1", [{ label: "All 300 questions", s044: A.s044.acc, mem0: A.mem0.acc, s042: A.s042.acc, ci: { s044: A.s044.ci, mem0: A.mem0.ci, s042: A.s042.ci } }], { aria: "Overall accuracy with 95% confidence intervals", groupGap: 0 });
+    groupedBars("chart2", D.by_class.map(c => ({ label: `${c.label} (n=${c.n})`, s044: c.s044, mem0: c.mem0, s042: c.s042 })), { aria: "Accuracy by type of question" });
+    forest("chart3", fr, { lo: -0.55, hi: 0.75, ticks: [-0.4, -0.2, 0, 0.2, 0.4, 0.6], left: "Mem0", right: "Steroid 0.4.4", name: "Steroid 0.4.4 minus Mem0", aria: "Paired difference to Mem0 by question type" });
+    forest("chart3b", fr2, { lo: -0.55, hi: 0.75, ticks: [-0.4, -0.2, 0, 0.2, 0.4, 0.6], left: "0.4.2", right: "0.4.4", name: "Steroid 0.4.4 minus 0.4.2", aria: "Paired difference to Steroid 0.4.2 by question type" });
+    groupedBars("chart4", why, { aria: "Answer rate and accuracy on answerable questions", labelW: 160 });
+    groupedBars("chart5b", [{ label: "Said “not found” correctly", s044: U.s044, mem0: U.mem0, s042: U.s042 }], { aria: "Correct answers on questions with no answer, with the 90% bar", labelW: 170, groupGap: 0, ref: D.floor, refLabel: "90% bar" });
+    groupedBars("chart6", units.map(u => ({ label: `${uname(u.key)} (n=${u.n})`, s044: u.s044, mem0: u.mem0, s042: u.s042 })), { aria: "Accuracy by developer history", labelW: 210, groupGap: 12 });
+  }
+  drawCharts();
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCharts, 120); });
+
+  table("tbl1", ["System", "Accuracy", "95% CI low", "95% CI high"], S.map(s => [s.name, pct(A[s.key].acc), pct(A[s.key].ci[0]), pct(A[s.key].ci[1])]), [1, 2, 3]);
+  table("tbl2", ["Question type", "n", "Steroid 0.4.4", "Mem0 OSS", "Steroid 0.4.2"], D.by_class.map(c => [c.label, String(c.n), pct(c.s044), pct(c.mem0), pct(c.s042)]), [1, 2, 3, 4]);
+  table("tbl3", ["Question type", "n", "Difference (pts)", "95% CI low", "95% CI high"], fr.map(r => [r.label, String(r.n), pts(r.diff), pts(r.ci[0]), pts(r.ci[1])]), [1, 2, 3, 4]);
+  table("tbl3b", ["Question type", "n", "Difference (pts)", "95% CI low", "95% CI high"], fr2.map(r => [r.label, String(r.n), pts(r.diff), pts(r.ci[0]), pts(r.ci[1])]), [1, 2, 3, 4]);
+  table("tbl4", ["Measure (answerable runs)", "Steroid 0.4.4", "Mem0 OSS", "Steroid 0.4.2"], why.map(r => [r.label, pct(r.s044), pct(r.mem0), pct(r.s042)]), [1, 2, 3]);
+  table("tbl5b", ["System", "Correct on “not discussed”", "Bar"], S.map(s => [s.name, pct(U[s.key]), "90%"]), [1, 2]);
+  document.getElementById("pickVal").textContent = pct(W.s044.evidence_selected);
+  document.getElementById("pickNote").textContent = `of answerable runs; Steroid 0.4.2: ${pct(W.s042.evidence_selected)}`;
+  document.getElementById("pickFill").style.width = (W.s044.evidence_selected * 100) + "%";
+  document.getElementById("pickFill").style.background = "var(--series-3)";
+  document.getElementById("pickMeter").setAttribute("aria-label", `Steroid 0.4.4 selected the session holding the answer in ${pct(W.s044.evidence_selected)} of answerable runs`);
+  document.getElementById("cwaS").textContent = pct(W.s044.correct_when_answered, 0);
+  document.getElementById("cwaM").textContent = pct(W.mem0.correct_when_answered, 0);
+  document.getElementById("cwaO").textContent = pct(W.s042.correct_when_answered, 0);
+  table("tbl6", ["History", "n", "Steroid 0.4.4", "Mem0 OSS", "Steroid 0.4.2", "0.4.4 − Mem0 (pts)"], units.map(u => [uname(u.key), String(u.n), pct(u.s044), pct(u.mem0), pct(u.s042), pts(u.diff)]), [1, 2, 3, 4, 5]);
+
+  const Z = D.step0;
+  table("tbl7", ["", "Steroid 0.4.4", "Mem0 OSS", "Steroid 0.4.2"], [
+    ["Latency, median", O.s044.secs_p50.toFixed(0) + " s", O.mem0.secs_p50.toFixed(0) + " s", O.s042.secs_p50.toFixed(0) + " s"],
+    ["Latency, 95th percentile", O.s044.secs_p95.toFixed(0) + " s", O.mem0.secs_p95.toFixed(0) + " s", O.s042.secs_p95.toFixed(0) + " s"],
+    ["Answer cost per question", "$" + O.s044.answer_usd_per_q.toFixed(3), "$" + O.mem0.answer_usd_per_q.toFixed(3), "$" + O.s042.answer_usd_per_q.toFixed(3)],
+    ["Building the memory", "no LLM calls", "5,328 LLM calls, $6.41", "no LLM calls"],
+    ["Selecting what to read", `no LLM call, ${(Z.selection_ms_p50 / 1000).toFixed(1)} s median`, "vector search", "1 LLM call"],
+    ["Peak memory per server", Z.peak_rss_mb_max ? `up to ${(Z.peak_rss_mb_max / 1024).toFixed(1)} GB` : "-", "-", "-"],
+    ["Failed runs", `${O.s044.failed} of ${O.s044.runs}`, "0 of 900", "0 of 900"]], [1, 2, 3]);
+
+  const AU = D.audit, A1 = D.audit_study1;
+  table("tbl8", ["", "Study 2 (0.4.4)", "Study 1 (both systems)"], [
+    ["Answers re-graded", String(AU.graded_by_panel), String(A1.graded_by_panel)],
+    ["Judge pass rate", pct(AU.judge_pass_rate), "-"],
+    ["Panel pass rate", pct(AU.panel_pass_rate), "-"],
+    ["Panel agrees with judge", pct(AU.agreement), pct(A1.agreement)]], [1, 2]);
+  const ap = h("p", { className: "sub" }, document.getElementById("tbl8"));
+  ap.style.marginTop = "10px";
+  ap.textContent = `The panel passed slightly more 0.4.4 answers than the judge did, so the judge is not inflating Steroid's score. Re-judging study 1's answers in this batch gave Mem0 ${pct(A.mem0.acc)} (study 1: 56.1%) and 0.4.2 ${pct(A.s042.acc)} (35.3%). Date questions are scored by rule (the date must fall within the session), not by the judge.`;
+
+  const how = [
+    `Pre-registered before any run of this study: systems, questions, scoring and the decision rule, including the 90% bar for questions with no answer, were fixed and published first (commit 1ed4fb7), then frozen after a dry run on non-test questions (commit 7110a3c).`,
+    `Steroid 0.4.4: public release (sha256 ${D.builds.s044.sha256.slice(0, 12)}…) with its published model pack, answering over MCP through OpenCode on gpt-4o, reading the developers' raw session files. It selects past turns with keyword search, on-device embeddings and a reranker, with no LLM call; the reranker was forced on for the whole study.`,
+    `Mem0 open source (mem0ai 2.2.1, its own benchmark harness, top-200 search) and Steroid 0.4.2: their answers from study 1 on the same questions and data, judged again here together with 0.4.4's in one interleaved batch.`,
+    `Data: SWE-chat (SALT-NLP, ODC-BY). ${D.corpus.units} histories, each one developer on one project, ${D.corpus.sessions} sessions: Claude Code ${D.corpus.by_agent["Claude Code"]}, Codex ${D.corpus.by_agent["Codex"]}, Cursor ${D.corpus.by_agent["Cursor CLI"]}. The session files were checked byte for byte against study 1's, and 0.4.4 indexed the same sessions and turns.`,
+    `Questions: the 300 test questions of study 1, verified blind by a five-model jury (${D.verification.jury.join(", ")}), matching the hashes committed before study 1.`,
+    `Scoring, identical for all: dates by rule (within the session's dates), everything else by a gpt-4o judge using Mem0's own judge prompt. Per question, the mean over 3 runs; differences are paired by question with a 95% bootstrap confidence interval.`];
+  const ul = document.getElementById("how");
+  how.forEach(s => h("li", { textContent: s }, ul));
+
+  const sp = D.spend;
+  document.getElementById("costSub").textContent = `OpenAI API spend for this study, against a USD ${sp.cap} cap. Both studies together: $${sp.all_studies_total.toFixed(2)}.`;
+  const parts = sp.parts.concat(sp.unattributed ? [["Other agent calls (not tied to an answer)", sp.unattributed]] : []);
+  table("tbl10", ["Phase", "USD", "Share"], parts.map(p => [p[0], "$" + p[1].toFixed(2), pct(p[1] / sp.total, 0)]).concat([["Total", "$" + sp.total.toFixed(2), "100%"]]), [1, 2]);
+})();
+</script>
+</body>
+</html>
