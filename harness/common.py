@@ -115,6 +115,8 @@ def study2_total() -> float:
     """Study-2 spend only: proxy ledgers named <prefix>*.jsonl + OpenCode sandboxes under sbx/<prefix>*/."""
     pre = CFG["study2"]["phase_prefix"]
     p = sum(v for k, v in proxy_spend().items() if k.startswith(pre))
+    # OpenCode's own database is the cost source for Steroid's answers (its requests may reach OpenAI over a websocket, which the proxy
+    # logs without usage), the proxy ledger for judge calls. Any request seen by both is counted twice: conservative for a spend cap.
     o = sum(v for k, v in opencode_spend().items() if k.startswith(pre))
     return round(p + o, 4)
 

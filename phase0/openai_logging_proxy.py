@@ -18,19 +18,38 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import time
 from pathlib import Path
 
 from aiohttp import ClientSession, ClientTimeout, web
 
-UPSTREAM = "https://api.openai.com"
+# BENCH_PROXY_UPSTREAM lets tests point the proxy at a local stub (no OpenAI call); the default is OpenAI.
+UPSTREAM = os.environ.get("BENCH_PROXY_UPSTREAM", "https://api.openai.com")
 # USD per 1M tokens: (input, cached input, output). Official list prices, 2026-12-02.
 PRICES = {
     "gpt-4o-mini": (0.15, 0.075, 0.60),
     "gpt-4o": (2.50, 1.25, 10.00),
     "text-embedding-3-small": (0.02, 0.02, 0.0),
 }
+def usage_from_sse(tail: bytes) -> tuple[dict, str]:
+    """(usage, model) from the last event of a streamed response that carries one (Responses API `response.completed`, or a chat-completions
+    final chunk with `usage`). Empty when the stream has none."""
+    usage, model = {}, ""
+    for line in tail.decode("utf-8", "replace").splitlines():
+        if not line.startswith("data:") or '"usage"' not in line:
+            continue
+        try:
+            j = json.loads(line[5:].strip())
+        except ValueError:
+            continue
+        u = j.get("usage") or (j.get("response") or {}).get("usage")
+        if u:
+            usage, model = u, j.get("model") or (j.get("response") or {}).get("model") or model
+    return usage, model
+
+
 HOP = {"host", "content-length", "connection", "transfer-encoding", "accept-encoding"}
 
 
@@ -46,7 +65,7 @@ def cost_usd(model: str, usage: dict) -> float | None:
     if not p or not usage:
         return None
     pin = usage.get("prompt_tokens", usage.get("input_tokens", 0)) or 0
-    cached = ((usage.get("prompt_tokens_details") or {}).get("cached_tokens", 0)) or 0
+    cached = (((usage.get("prompt_tokens_details") or usage.get("input_tokens_details")) or {}).get("cached_tokens", 0)) or 0
     out = usage.get("completion_tokens", usage.get("output_tokens", 0)) or 0
     return round(((pin - cached) * p[0] + cached * p[1] + out * p[2]) / 1e6, 6)
 
@@ -74,16 +93,21 @@ def make_app(ledger: Path, tag: str, cap: float | None) -> web.Application:
                 if req_json.get("stream"):
                     resp = web.StreamResponse(status=up.status, headers={"content-type": up.headers.get("content-type", "text/event-stream")})
                     await resp.prepare(request)
+                    tail = b""
                     async for chunk in up.content.iter_any():
                         await resp.write(chunk)
+                        tail = (tail + chunk)[-65536:]   # the usage event is among the last ones
                     await resp.write_eof()
                     row = {"streamed": True, "status": up.status}
                     data = None
+                    s_usage, s_model = usage_from_sse(tail)
                 else:
                     data = await up.read()
                     resp = web.Response(status=up.status, body=data, headers={"content-type": up.headers.get("content-type", "application/json")})
                     row = {"streamed": False, "status": up.status}
         usage, model = {}, req_json.get("model", "")
+        if req_json.get("stream") and s_usage:
+            usage, model = s_usage, s_model or model
         if data:
             try:
                 j = json.loads(data)
@@ -91,9 +115,9 @@ def make_app(ledger: Path, tag: str, cap: float | None) -> web.Application:
             except ValueError:
                 pass
         c = cost_usd(model, usage)
-        row.update({"ts": round(t0, 3), "secs": round(time.time() - t0, 2), "tag": call_tag, "path": path_qs.split("?")[0],
+        row.update({"ts": round(t0, 3), "secs": round(time.time() - t0, 2), "tag": call_tag, "path": path_qs.split("?")[0], "req_bytes": len(body),
                     "model": model, "usage": usage, "usd": c})
-        if c is None and not row["streamed"] and up.status == 200:
+        if c is None and up.status == 200:   # no usage or an unpriced model (streams without a usage event are flagged too)
             row["unpriced"] = True
         state["spent"] += c or 0.0
         state["calls"] += 1

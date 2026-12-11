@@ -136,3 +136,23 @@ def test_env_overrides_paths_key_and_cap(monkeypatch, tmp_path):
         for v in ("BENCH_DATA_ROOT", "BENCH_STEROID_BIN", "BENCH_MODEL_PACK", "BENCH_CAP_USD", "OPENAI_API_KEY"):
             monkeypatch.delenv(v)
         importlib.reload(common)
+
+
+def test_clone_sandbox_keeps_home_in_the_clone_and_the_project_path_original(monkeypatch):
+    monkeypatch.setenv("BENCH_SBX_CLONE", "s2d045")
+    c = steroid_run.ctx_for("dataq", "s2d045c1")
+    assert c["home"].parent.parent.name == "s2d045" and c["root"].parent.name == "s2d045"
+    assert c["proj"].parts[-5] == "s2" and c["proj"].name == "dataq"            # original sandbox path, so the index key matches
+    assert str(c["db"]).startswith(str(c["root"]))                              # OpenCode DB (the cost source) is in the clone
+    monkeypatch.delenv("BENCH_SBX_CLONE")
+    assert steroid_run.ctx_for("dataq", "s2d045c1")["root"].parent.name == "s2"
+    monkeypatch.setenv("BENCH_SBX_CLONE", "s2d045")
+    assert steroid_run.ctx_for("dataq", "test")["root"].parent.name == "test"   # study-1 phases ignore the clone setting
+
+
+def test_study2_total_counts_opencode_db_and_proxy_for_a_clone_too(monkeypatch):
+    """The live smoke showed OpenCode's answer request can bypass the proxy's usage log (websocket): the DB must still count against the cap."""
+    monkeypatch.setattr(common, "proxy_spend", lambda: {"s2d045c1": 2.0})
+    monkeypatch.setattr(common, "opencode_spend", lambda: {"s2/dataq": 5.0, "s2d045c1/dataq": 2.0})
+    monkeypatch.setenv("BENCH_SBX_CLONE", "s2d045c1")
+    assert common.study2_total() == 9.0

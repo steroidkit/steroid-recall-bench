@@ -36,8 +36,12 @@ def bin_for(run: str) -> Path:
 
 def ctx_for(unit_id: str, run: str) -> dict:
     s2 = is_study2(run)
-    root = DATA / "sbx" / (S2["phase_prefix"] if s2 else run) / unit_id   # study-2 phases share one sandbox per unit
-    return {"id": unit_id, "root": root, "s2": s2, "bin": bin_for(run), "home": root / "home", "proj": root / "home" / "proj" / unit_id,
+    clone = os.environ.get("BENCH_SBX_CLONE") if s2 else None   # APFS clone of sbx/s2 (tools/s2_clone.py): HOME lives in the clone ...
+    root = DATA / "sbx" / (clone or (S2["phase_prefix"] if s2 else run)) / unit_id   # study-2 phases share one sandbox per unit
+    orig = DATA / "sbx" / S2["phase_prefix"] / unit_id
+    # ... but the project path stays the ORIGINAL one: index keys and transcript folders encode it (it is only read, never written)
+    proj = (orig if clone else root) / "home" / "proj" / unit_id
+    return {"id": unit_id, "root": root, "s2": s2, "bin": bin_for(run), "home": root / "home", "proj": proj,
             "shims": root / "shims", "db": root / "home" / ".local" / "share" / "opencode" / "opencode.db"}
 
 
@@ -221,7 +225,9 @@ async def _call(session, query: str) -> dict:
         payload = {"answer": raw}
     return {"secs": round(time.time() - t0, 1), "is_error": bool(res.isError), "answer": payload.get("answer") or payload.get("error"),
             "hits": [{k: h.get(k) for k in ("source", "session_id", "turn_index", "session_title", "date")} for h in payload.get("hits", [])],
-            **({"selection": summarize_selection(payload["selection"])} if isinstance(payload.get("selection"), dict) else {})}
+            **({"selection": summarize_selection(payload["selection"])} if isinstance(payload.get("selection"), dict) else {}),
+            # 0.4.5 adds policy diagnostics (rerank_mode, floor, k_sent, step3_calls, prompt_chars, policy ...): keep every extra top-level key
+            "diag": {k: v for k, v in payload.items() if k not in ("answer", "hits", "error", "selection", "query", "targets_searched", "notes")}}
 
 
 def summarize_selection(sel: dict) -> dict:
@@ -229,6 +235,8 @@ def summarize_selection(sel: dict) -> dict:
     cands = sel.get("candidates") or []
     return {"fallback": sel.get("fallback"), "fallback_reason": sel.get("fallback_reason"), "floor_fired": sel.get("floor_fired"),
             "rerank": sel.get("rerank"), "timings_ms": sel.get("timings_ms"), "unreadable": sel.get("unreadable"),
+            "rerank_mode": sel.get("rerank_mode"), "floor": sel.get("floor"), "k_sent": sel.get("k_sent"), "step3_calls": sel.get("step3_calls"),
+            "prompt_chars": sel.get("prompt_chars"), "policy": sel.get("policy"), "top_scores": sel.get("top_scores"),
             "n_candidates": len(cands), "dense_candidates": sum(1 for c in cands if c.get("dense_rank") is not None),
             "reranked": sum(1 for c in cands if c.get("rerank") is not None), "candidates": cands}
 
